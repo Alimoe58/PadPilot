@@ -199,6 +199,12 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- Other brands work through SDL and were never tested with real hardware -->
+                        <Border Style="{StaticResource Panel}" BorderBrush="{StaticResource WarningBrush}" Padding="16,10"
+                                Visibility="{Binding IsExperimental, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{local:Tr Overview_Experimental}" TextWrapping="Wrap" />
+                        </Border>
+
                         <!-- Live view -->
                         <Grid x:Name="LiveView">
                             <Grid.ColumnDefinitions>

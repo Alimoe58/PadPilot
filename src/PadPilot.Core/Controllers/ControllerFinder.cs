@@ -17,7 +17,7 @@ public interface IControllerSource
 /// Looks for a controller in several sources. The order matters: the first source that knows a
 /// controller gets it, so special drivers go before general ones.
 /// </summary>
-public sealed class ControllerFinder
+public sealed class ControllerFinder : IDisposable
 {
     private readonly IControllerSource[] _sources;
     private IController? _opened;
@@ -50,4 +50,10 @@ public sealed class ControllerFinder
     /// <summary>Whether the controller last returned by <see cref="OpenFirst"/> is still plugged in.</summary>
     public bool IsPresent(IController controller) =>
         ReferenceEquals(controller, _opened) && _openedBy!.IsPresent(controller);
+
+    public void Dispose()
+    {
+        foreach (var source in _sources)
+            (source as IDisposable)?.Dispose();
+    }
 }

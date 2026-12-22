@@ -42,6 +42,7 @@ public sealed class DualSenseDevice : IController
     public string DisplayName { get; }
     public ControllerKind Kind => ControllerKind.DualSense;
     public ControllerFeatures Features { get; }
+    public bool IsExperimental => false;
     public string DevicePath => _device.DevicePath;
     public int VendorId => _device.VendorID;
     public int ProductId => _device.ProductID;

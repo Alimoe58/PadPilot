@@ -34,6 +34,10 @@ public interface IController : IDisposable
     string DisplayName { get; }
     ControllerKind Kind { get; }
     ControllerFeatures Features { get; }
+
+    /// <summary>Support for this controller was never tested with a real one; the app says so.</summary>
+    bool IsExperimental { get; }
+
     ConnectionType Connection { get; }
     int VendorId { get; }
     int ProductId { get; }

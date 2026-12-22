@@ -18,12 +18,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 {
     private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _uiTimer;
-    private readonly ControllerFinder _finder = new(new DualSenseSource());
+    private readonly ControllerFinder _finder = new(new DualSenseSource(), new SdlControllerSource());
     private IController? _device;
 
     private long _rateCount;
     private DateTime _rateTime = DateTime.UtcNow;
-    private byte[] _lastRaw = [];
+    private ControllerState? _lastState;
     private volatile bool _outputDirty = true;
     private DateTime _lastHiddenRefresh;
 
@@ -67,6 +67,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _controllerName = "";
     private bool _isBluetooth;
     private bool _isConnected;
+    private bool _isExperimental;
     private string _batteryGlyph = "";
     private string _powerMessage = "";
 
@@ -80,6 +81,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string ControllerName { get => _controllerName; private set => Set(ref _controllerName, value); }
 
     public bool IsConnected { get => _isConnected; private set => Set(ref _isConnected, value); }
+
+    /// <summary>The connected controller is one PadPilot was never tested with.</summary>
+    public bool IsExperimental { get => _isExperimental; private set => Set(ref _isExperimental, value); }
 
     /// <summary>Icon for the header: Bluetooth or cable.</summary>
     public string ConnectionGlyph => IsBluetooth ? "" : "";
@@ -182,7 +186,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             sb.AppendLine($"Controller: {_device.DisplayName} (VID 0x{_device.VendorId:X4}, PID 0x{_device.ProductId:X4}), " +
                           $"{(_device.Connection == ConnectionType.Usb ? "USB" : "Bluetooth")}, " +
                           $"battery {state!.BatteryPercent} % ({state.Charge}), {ReportRate}");
-            sb.AppendLine($"Controller features: {_device.Features}");
+            sb.AppendLine($"Controller features: {_device.Features}{(_device.IsExperimental ? " (experimental, via SDL)" : "")}");
         }
         else
         {
@@ -415,7 +419,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _rateCount = 0;
         _rateTime = DateTime.UtcNow;
         _outputDirty = true;
-        _statusKey = "Status_Connected";
+        _statusKey = _device.IsExperimental ? "Status_ConnectedExperimental" : "Status_Connected";
         ControllerName = _device.DisplayName;
         Layout = _device.Kind == ControllerKind.DualSense ? ButtonLayout.PlayStation5 : ButtonLayout.Generic;
         _emulation.Attach(_device);
@@ -426,6 +430,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _lastBatteryPercent = -1;
         IsBluetooth = _device.Connection == ConnectionType.Bluetooth;
         IsConnected = true;
+        IsExperimental = _device.IsExperimental;
         PowerMessage = "";
         Connection = _device.Connection == ConnectionType.Usb ? "USB" : "Bluetooth";
         UpdateTexts();
@@ -441,13 +446,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _device = null;
         IsBluetooth = false;
         IsConnected = false;
+        IsExperimental = false;
         UpdateModStatus();
     }
 
     /// <summary>Rebuilds texts that are composed in code; called on connect changes and language switches.</summary>
     private void UpdateTexts()
     {
-        Status = _statusKey == "Status_Connected" ? Loc.Format(_statusKey, ControllerName) : Loc.Get(_statusKey);
+        Status = _statusKey.StartsWith("Status_Connected", StringComparison.Ordinal) ? Loc.Format(_statusKey, ControllerName) : Loc.Get(_statusKey);
         if (_device != null && _device.TryGetLatest(out var state, out _))
             ShowBattery(state!);
     }
@@ -510,10 +516,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _idle.Update(state!, clock);
 
         bool refreshView = IsUiVisible || DateTime.UtcNow - _lastHiddenRefresh >= TimeSpan.FromMilliseconds(500);
-        if (refreshView && hasState && !ReferenceEquals(raw, _lastRaw))
+        if (refreshView && hasState && !ReferenceEquals(state, _lastState))
         {
             _lastHiddenRefresh = DateTime.UtcNow;
-            _lastRaw = raw;
+            _lastState = state;
             State = state!;
             Deadzones.Update(state!);
             ShowBattery(state!);
@@ -562,7 +568,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _outputDirty = true;
         }
 
-        if (settings.IdleTurnOff != IdleTimeout.Never && _device!.Connection == ConnectionType.Bluetooth
+        if (settings.IdleTurnOff != IdleTimeout.Never && _device!.Features.HasFlag(ControllerFeatures.TurnOff)
             && _idle.IdleTime(clock) >= TimeSpan.FromMinutes((int)settings.IdleTurnOff))
         {
             _idle.Reset(clock); // don't try again every second if Windows refuses
@@ -612,6 +618,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _uiTimer.Stop();
         _finder.Changed -= OnDeviceListChanged;
         CloseDevice();
+        _finder.Dispose();
         _emulation.Dispose();
 
         // Never leave the controller hidden after PadPilot is gone.

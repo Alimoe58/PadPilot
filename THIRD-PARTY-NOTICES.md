@@ -6,11 +6,13 @@ PadPilot includes the following libraries. They are compiled into `PadPilot.exe`
 |---|---|---|---|
 | HidSharp | 2.1.0 | Apache License 2.0 | <https://www.zer7.com/software/hidsharp> |
 | Nefarius.ViGEm.Client | 1.21.256 | MIT | <https://github.com/ViGEm/ViGEm.NET> |
+| SDL (Simple DirectMedia Layer) | 3.5 | zlib | <https://github.com/libsdl-org/SDL> |
+| ppy.SDL3-CS | 2026.1002.1 | MIT | <https://github.com/ppy/SDL3-CS> |
 | .NET 8 runtime (self-contained build) | 8.0 | MIT | <https://github.com/dotnet/runtime> |
 
 The full license texts are available at the project links above and at
-<https://www.apache.org/licenses/LICENSE-2.0> (Apache License 2.0) and
-<https://opensource.org/license/mit> (MIT).
+<https://www.apache.org/licenses/LICENSE-2.0> (Apache License 2.0),
+<https://opensource.org/license/mit> (MIT) and <https://www.libsdl.org/license.php> (zlib).
 
 ## Drivers (not included)
 

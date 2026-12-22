@@ -5,7 +5,9 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>  
   <data name="Status_Searching" xml:space="preserve"><value>Suche Controller …</value></data>
-  <data name="Status_NotFound" xml:space="preserve"><value>Kein DualSense gefunden – per USB-Kabel oder Bluetooth verbinden.</value></data>
+  <data name="Status_NotFound" xml:space="preserve"><value>Kein Controller gefunden – per USB-Kabel oder Bluetooth verbinden.</value></data>
+  <data name="Status_ConnectedExperimental" xml:space="preserve"><value>{0} verbunden (experimentell)</value></data>
+  <data name="Overview_Experimental" xml:space="preserve"><value>Experimentell: Dieser Controller wurde noch nie mit echter Hardware getestet. Wenn etwas nicht stimmt oder fehlt, melde es bitte über Einstellungen → Support.</value></data>
   <data name="Status_Connected" xml:space="preserve"><value>{0} verbunden</value></data>
   <data name="Label_Connection" xml:space="preserve"><value>Verbindung</value></data>
   <data name="Label_Battery" xml:space="preserve"><value>Akku</value></data>
@@ -93,28 +95,28 @@
   <data name="Heading_Emulation" xml:space="preserve"><value>VIRTUELLER CONTROLLER</value></data>
   <data name="Emu_Mode" xml:space="preserve"><value>Spiele sehen</value></data>
   <data name="Emu_Status" xml:space="preserve"><value>Status</value></data>
-  <data name="EmulationMode_Off" xml:space="preserve"><value>Nur den DualSense (keine Emulation)</value></data>
+  <data name="EmulationMode_Off" xml:space="preserve"><value>Nur den Controller (keine Emulation)</value></data>
   <data name="EmulationMode_Xbox360" xml:space="preserve"><value>Einen Xbox-360-Controller</value></data>
   <data name="EmulationMode_DualShock4" xml:space="preserve"><value>Einen DualShock-4-Controller</value></data>
   <data name="EmulationStatus_Off" xml:space="preserve"><value>Aus</value></data>
-  <data name="EmulationStatus_WaitingForController" xml:space="preserve"><value>Warte auf den DualSense – der virtuelle Controller startet, sobald er verbunden ist.</value></data>
+  <data name="EmulationStatus_WaitingForController" xml:space="preserve"><value>Warte auf den Controller – der virtuelle Controller startet, sobald er verbunden ist.</value></data>
   <data name="EmulationStatus_Active" xml:space="preserve"><value>Aktiv – der virtuelle Controller ist verbunden.</value></data>
   <data name="EmulationStatus_DriverMissing" xml:space="preserve"><value>Der ViGEmBus-Treiber wurde nicht gefunden. Bitte ViGEmBus installieren und PadPilot neu starten.</value></data>
   <data name="EmulationStatus_Error" xml:space="preserve"><value>Fehler: {0}</value></data>
-  <data name="Emu_RumblePassthrough" xml:space="preserve"><value>Rumble aus Spielen an den DualSense weitergeben</value></data>
+  <data name="Emu_RumblePassthrough" xml:space="preserve"><value>Rumble aus Spielen an den Controller weitergeben</value></data>
   <data name="Emu_GameRumbleLarge" xml:space="preserve"><value>Spiel-Rumble links (stark)</value></data>
   <data name="Emu_GameRumbleSmall" xml:space="preserve"><value>Spiel-Rumble rechts (fein)</value></data>
   <data name="Heading_HidHide" xml:space="preserve"><value>ECHTEN CONTROLLER VERSTECKEN (HIDHIDE)</value></data>
-  <data name="HidHide_NotInstalled" xml:space="preserve"><value>HidHide ist nicht installiert. Ohne HidHide sehen manche Spiele zwei Controller (den virtuellen und den echten DualSense) und reagieren eventuell doppelt. Auf „HidHide installieren“ klicken, die Windows-Abfrage bestätigen und danach PC und PadPilot neu starten.</value></data>
-  <data name="HidHide_Installed" xml:space="preserve"><value>Beim Beenden von PadPilot oder Ausschalten der Emulation wird der DualSense automatisch wieder freigegeben – nach einem Absturz beim nächsten Start. Falls das Verstecken direkt nach der HidHide-Installation nicht klappt, den PC einmal neu starten.</value></data>
-  <data name="HidHide_Hide" xml:space="preserve"><value>Echten DualSense vor Spielen verstecken, solange die Emulation läuft</value></data>
+  <data name="HidHide_NotInstalled" xml:space="preserve"><value>HidHide ist nicht installiert. Ohne HidHide sehen manche Spiele zwei Controller (den virtuellen und den echten Controller) und reagieren eventuell doppelt. Auf „HidHide installieren“ klicken, die Windows-Abfrage bestätigen und danach PC und PadPilot neu starten.</value></data>
+  <data name="HidHide_Installed" xml:space="preserve"><value>Beim Beenden von PadPilot oder Ausschalten der Emulation wird der Controller automatisch wieder freigegeben – nach einem Absturz beim nächsten Start. Falls das Verstecken direkt nach der HidHide-Installation nicht klappt, den PC einmal neu starten.</value></data>
+  <data name="HidHide_Hide" xml:space="preserve"><value>Echten Controller vor Spielen verstecken, solange die Emulation läuft</value></data>
   <data name="HidHideState_Hidden" xml:space="preserve"><value>Versteckt – Spiele sehen nur den virtuellen Controller.</value></data>
-  <data name="HidHideState_Visible" xml:space="preserve"><value>Sichtbar – Spiele sehen den DualSense.</value></data>
+  <data name="HidHideState_Visible" xml:space="preserve"><value>Sichtbar – Spiele sehen den Controller.</value></data>
   <data name="HidHideState_Error" xml:space="preserve"><value>HidHide-Fehler: {0}</value></data>
   <data name="HidHide_Install" xml:space="preserve"><value>HidHide installieren</value></data>
   <data name="Heading_Controller" xml:space="preserve"><value>CONTROLLER</value></data>
   <data name="Set_GyroDisabled" xml:space="preserve"><value>Gyro komplett deaktivieren</value></data>
-  <data name="Set_GyroHint" xml:space="preserve"><value>PadPilot ignoriert dann alle Gyro- und Beschleunigungsdaten des Controllers: Anzeige, Emulation und Gyro-Funktionen bekommen nichts mehr. Programme, die den DualSense direkt lesen (z. B. Steam), sind davon nicht betroffen – außer der Controller ist während der Emulation per HidHide versteckt.</value></data>
+  <data name="Set_GyroHint" xml:space="preserve"><value>PadPilot ignoriert dann alle Gyro- und Beschleunigungsdaten des Controllers: Anzeige, Emulation und Gyro-Funktionen bekommen nichts mehr. Programme, die den Controller direkt lesen (z. B. Steam), sind davon nicht betroffen – außer der Controller ist während der Emulation per HidHide versteckt.</value></data>
   <data name="Motion_Disabled" xml:space="preserve"><value>Gyro ist deaktiviert (Tab „Einstellungen“).</value></data>
   <data name="Tab_Mouse" xml:space="preserve"><value>Maus</value></data>
   <data name="Heading_TouchpadMouse" xml:space="preserve"><value>TOUCHPAD ALS MAUS</value></data>
@@ -230,7 +232,7 @@
   <data name="Mapping_MicMute" xml:space="preserve"><value>Mic-Taste schaltet das Mikrofon stumm</value></data>
   <data name="Mapping_ResetAll" xml:space="preserve"><value>Alle Tasten und Sticks zurücksetzen</value></data>
   <data name="Mapping_MicHint" xml:space="preserve"><value>Stummschalten schaltet das Windows-Standardmikrofon für alle Apps aus oder ein, wie der Stumm-Schalter in den Soundeinstellungen. Die Mic-LED am Controller leuchtet, solange das Mikrofon stumm ist.</value></data>
-  <data name="Mapping_Hint" xml:space="preserve"><value>„Andere Taste“ und „Aus“ ändern, was der virtuelle Controller (Tab Emulation) sieht – das wirkt also nur bei aktiver Emulation. Tasten, Maus und Spezialaktionen funktionieren immer. Ohne Emulation sieht ein Spiel, das den DualSense direkt liest, zusätzlich die Original-Taste. Die Belegung wird im aktiven Profil gespeichert.</value></data>
+  <data name="Mapping_Hint" xml:space="preserve"><value>„Andere Taste“ und „Aus“ ändern, was der virtuelle Controller (Tab Emulation) sieht – das wirkt also nur bei aktiver Emulation. Tasten, Maus und Spezialaktionen funktionieren immer. Ohne Emulation sieht ein Spiel, das den Controller direkt liest, zusätzlich die Original-Taste. Die Belegung wird im aktiven Profil gespeichert.</value></data>
   <data name="Mapping_PressKey" xml:space="preserve"><value>Taste drücken …</value></data>
   <data name="Mapping_ChooseKey" xml:space="preserve"><value>Klicken, dann Taste drücken</value></data>
   <data name="ActionKind_Default" xml:space="preserve"><value>Normal</value></data>
@@ -351,8 +353,8 @@ Jetzt aktualisieren?</value></data>
   <data name="Overview_On" xml:space="preserve"><value>Als Maus nutzen</value></data>
   <data name="Overview_Lightbar" xml:space="preserve"><value>Lightbar</value></data>
   <data name="Overview_Triggers" xml:space="preserve"><value>Trigger</value></data>
-  <data name="Overview_Disconnected" xml:space="preserve"><value>Verbinde deinen DualSense</value></data>
-  <data name="Overview_DisconnectedHint" xml:space="preserve"><value>Steck ihn per USB-Kabel an oder kopple ihn in den Bluetooth-Einstellungen von Windows (PS und Create halten, bis das Licht blinkt). PadPilot findet ihn von selbst.</value></data>
+  <data name="Overview_Disconnected" xml:space="preserve"><value>Verbinde deinen Controller</value></data>
+  <data name="Overview_DisconnectedHint" xml:space="preserve"><value>Steck ihn per USB-Kabel an oder kopple ihn in den Bluetooth-Einstellungen von Windows (DualSense: PS und Create halten, bis das Licht blinkt). PadPilot findet ihn von selbst.</value></data>
   <data name="Lightbar_ShowAdvanced" xml:space="preserve"><value>Genaue Werte zeigen (RGB, Hex)</value></data>
   <data name="Trigger_Preset" xml:space="preserve"><value>VORLAGEN</value></data>
   <data name="Trigger_Graph" xml:space="preserve"><value>WIDERSTAND ÜBER DEN WEG</value></data>
