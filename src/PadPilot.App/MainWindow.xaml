@@ -31,7 +31,7 @@
                         <TextBlock Text="{Binding Connection}" VerticalAlignment="Center" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,20,0" ToolTip="{local:Tr Label_Battery}"
-                                Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}">
+                                Visibility="{Binding HasBattery, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="{Binding BatteryGlyph}" Style="{StaticResource Icon}" FontSize="18" Margin="0,0,6,0" />
                         <TextBlock Text="{Binding Battery}" VerticalAlignment="Center" />
                     </StackPanel>
@@ -101,7 +101,7 @@
                     <StackPanel>
 
                         <!-- Quick switches -->
-                        <UniformGrid Columns="5">
+                        <UniformGrid Rows="1">
                             <Border Style="{StaticResource Panel}" DataContext="{Binding Emulation}">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,10">
@@ -120,7 +120,8 @@
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
-                            <Border Style="{StaticResource Panel}" DataContext="{Binding Mouse}">
+                            <Border Style="{StaticResource Panel}" DataContext="{Binding Mouse}"
+                                    Visibility="{Binding DataContext.Features, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource FlagVisibility}, ConverterParameter=Motion}">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,10">
                                         <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Tag="MouseTab" Click="GoTo_Click" ToolTip="{local:Tr Tab_Mouse}" />
@@ -138,7 +139,8 @@
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
-                            <Border Style="{StaticResource Panel}" DataContext="{Binding Mouse}">
+                            <Border Style="{StaticResource Panel}" DataContext="{Binding Mouse}"
+                                    Visibility="{Binding DataContext.Features, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource FlagVisibility}, ConverterParameter=Touchpad}">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,10">
                                         <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Tag="MouseTab" Click="GoTo_Click" ToolTip="{local:Tr Tab_Mouse}" />
@@ -149,7 +151,8 @@
                                     </CheckBox>
                                 </StackPanel>
                             </Border>
-                            <Border Style="{StaticResource Panel}" DataContext="{Binding Output}">
+                            <Border Style="{StaticResource Panel}" DataContext="{Binding Output}"
+                                    Visibility="{Binding DataContext.Features, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource FlagVisibility}, ConverterParameter=Lightbar}">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,8">
                                         <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Tag="LightbarTab" Click="GoTo_Click" ToolTip="{local:Tr Tab_Lightbar}" />
@@ -159,7 +162,8 @@
                                     <ComboBox ItemsSource="{x:Static local:OutputViewModel.Effects}" SelectedItem="{Binding LightbarEffect}" MinWidth="0" />
                                 </StackPanel>
                             </Border>
-                            <Border Style="{StaticResource Panel}" DataContext="{Binding Output}">
+                            <Border Style="{StaticResource Panel}" DataContext="{Binding Output}"
+                                    Visibility="{Binding DataContext.Features, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource FlagVisibility}, ConverterParameter=AdaptiveTriggers}">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,8">
                                         <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Tag="TriggersTab" Click="GoTo_Click" ToolTip="{local:Tr Tab_Triggers}" />
@@ -249,12 +253,12 @@
                                     <StackPanel>
                                         <TextBlock Text="{local:Tr Heading_Triggers}" Style="{StaticResource Heading}" />
                                         <DockPanel Margin="0,0,0,8">
-                                            <TextBlock Text="L2" Width="26" />
+                                            <TextBlock Text="{local:Tr Key_L2}" Width="26" />
                                             <TextBlock Text="{Binding State.L2}" Width="30" DockPanel.Dock="Right" TextAlignment="Right" />
                                             <ProgressBar Value="{Binding State.L2, Mode=OneWay}" />
                                         </DockPanel>
                                         <DockPanel>
-                                            <TextBlock Text="R2" Width="26" />
+                                            <TextBlock Text="{local:Tr Key_R2}" Width="26" />
                                             <TextBlock Text="{Binding State.R2}" Width="30" DockPanel.Dock="Right" TextAlignment="Right" />
                                             <ProgressBar Value="{Binding State.R2, Mode=OneWay}" />
                                         </DockPanel>
@@ -270,12 +274,13 @@
                                     </TextBlock>
                                     <views:GenericButtonsView Visibility="{Binding Layout, Converter={StaticResource EqualsVisibility}, ConverterParameter=Generic}" />
                                     <views:PlayStation5ButtonsView Visibility="{Binding Layout, Converter={StaticResource EqualsVisibility}, ConverterParameter=PlayStation5}" />
+                                    <views:OffsetSticksView Visibility="{Binding Layout, Converter={StaticResource EqualsVisibility}, ConverterParameter=OffsetSticks}" />
                                 </StackPanel>
                             </Border>
 
                             <!-- Touchpad and motion sensors -->
                             <StackPanel Grid.Column="2">
-                                <Border Style="{StaticResource Panel}">
+                                <Border Style="{StaticResource Panel}" Visibility="{Binding Features, Converter={StaticResource FlagVisibility}, ConverterParameter=Touchpad}">
                                     <StackPanel>
                                         <TextBlock Text="{local:Tr Heading_Touchpad}" Style="{StaticResource Heading}" />
                                         <Border Width="256" Height="144" Background="{StaticResource TrackBrush}" CornerRadius="6" ClipToBounds="True">
@@ -301,7 +306,7 @@
                                     </StackPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource Panel}">
+                                <Border Style="{StaticResource Panel}" Visibility="{Binding Features, Converter={StaticResource FlagVisibility}, ConverterParameter=Motion}">
                                     <StackPanel>
                                         <TextBlock Text="{local:Tr Heading_Motion}" Style="{StaticResource Heading}" />
                                         <TextBlock Text="{local:Tr Motion_Disabled}" Foreground="{StaticResource WarningBrush}" Margin="0,0,0,6" TextWrapping="Wrap" MaxWidth="256"
@@ -325,7 +330,8 @@
             </TabItem>
 
             <!-- Lightbar, LEDs and the rumble test -->
-            <TabItem Header="{local:Tr Tab_Lightbar}" Tag="&#xEA80;" x:Name="LightbarTab">
+            <TabItem Header="{Binding LightsTitle}" Tag="{Binding LightsGlyph}" x:Name="LightbarTab"
+                     Visibility="{Binding Features, Converter={StaticResource FlagVisibility}, ConverterParameter='Rumble, Lightbar, PlayerLeds, MicLed'}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel DataContext="{Binding Output}">
                         <Grid>
@@ -334,7 +340,7 @@
                                 <ColumnDefinition Width="2*" />
                             </Grid.ColumnDefinitions>
 
-                            <Border Style="{StaticResource Panel}" VerticalAlignment="Top">
+                            <Border Style="{StaticResource Panel}" VerticalAlignment="Top" Visibility="{Binding DataContext.Features, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource FlagVisibility}, ConverterParameter=Lightbar}">
                                 <StackPanel>
                                     <TextBlock Text="{local:Tr Heading_Lightbar}" Style="{StaticResource Heading}" />
                                     <!-- Colour field (hue × intensity) with preview -->
@@ -405,8 +411,19 @@
                                 </StackPanel>
                             </Border>
 
-                            <StackPanel Grid.Column="1">
-                                <Border Style="{StaticResource Panel}">
+                            <!-- Moves to the left when there is no lightbar panel -->
+                            <StackPanel>
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Grid.Column" Value="1" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding DataContext.HasLights, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                                                <Setter Property="Grid.Column" Value="0" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <Border Style="{StaticResource Panel}" Visibility="{Binding DataContext.Features, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource FlagVisibility}, ConverterParameter='PlayerLeds, MicLed'}">
                                     <StackPanel>
                                         <TextBlock Text="{local:Tr Heading_Leds}" Style="{StaticResource Heading}" />
                                         <TextBlock Text="{local:Tr Label_PlayerLeds}" Margin="0,0,0,8" />
@@ -423,7 +440,7 @@
                                     </StackPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource Panel}">
+                                <Border Style="{StaticResource Panel}" Visibility="{Binding DataContext.Features, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource FlagVisibility}, ConverterParameter=Rumble}">
                                     <StackPanel>
                                         <TextBlock Text="{local:Tr Heading_Rumble}" Style="{StaticResource Heading}" />
                                         <DockPanel Margin="0,0,0,6">
@@ -446,7 +463,8 @@
             </TabItem>
 
             <!-- Adaptive triggers: one trigger at a time -->
-            <TabItem Header="{local:Tr Tab_Triggers}" Tag="&#xE9E9;" x:Name="TriggersTab">
+            <TabItem Header="{local:Tr Tab_Triggers}" Tag="&#xE9E9;" x:Name="TriggersTab"
+                     Visibility="{Binding Features, Converter={StaticResource FlagVisibility}, ConverterParameter=AdaptiveTriggers}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel DataContext="{Binding Output}" MaxWidth="900" HorizontalAlignment="Left">
                         <DockPanel>
@@ -476,7 +494,8 @@
                 <views:DeadzonesView DataContext="{Binding Deadzones}" />
             </TabItem>
 
-            <TabItem Header="{local:Tr Tab_Mouse}" Tag="&#xE962;" x:Name="MouseTab">
+            <TabItem Header="{local:Tr Tab_Mouse}" Tag="&#xE962;" x:Name="MouseTab"
+                     Visibility="{Binding Features, Converter={StaticResource FlagVisibility}, ConverterParameter='Touchpad, Motion'}">
                 <views:MouseView DataContext="{Binding Mouse}" />
             </TabItem>
 
@@ -582,7 +601,7 @@
                             <Border Style="{StaticResource Panel}" DataContext="{Binding Settings}">
                                 <StackPanel>
                                     <TextBlock Text="{local:Tr Heading_Controller}" Style="{StaticResource Heading}" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14" Visibility="{Binding DataContext.Features, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource FlagVisibility}, ConverterParameter=Motion}">
                                         <CheckBox IsChecked="{Binding GyroDisabled}">
                                             <TextBlock Text="{local:Tr Set_GyroDisabled}" />
                                         </CheckBox>
@@ -607,7 +626,7 @@
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal">
                                         <Button Content="{local:Tr Power_TurnOff}" Style="{StaticResource ActionButton}" Click="TurnOff_Click"
-                                                IsEnabled="{Binding DataContext.IsBluetooth, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                IsEnabled="{Binding DataContext.CanTurnOff, RelativeSource={RelativeSource AncestorType=Window}}" />
                                         <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" ToolTip="{local:Tr Power_Hint}" Cursor="Help" />
                                         <TextBlock Text="{Binding DataContext.PowerMessage, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" />

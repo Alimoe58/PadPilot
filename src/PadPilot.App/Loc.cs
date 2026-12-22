@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Resources;
 using System.Windows.Data;
 using System.Windows.Markup;
+using PadPilot.Core.Controllers;
 
 namespace PadPilot.App;
 
@@ -25,6 +26,7 @@ public sealed class Loc : INotifyPropertyChanged
     ];
 
     private CultureInfo _culture;
+    private ControllerKind _controller = ControllerKind.DualSense;
 
     private Loc()
     {
@@ -34,7 +36,24 @@ public sealed class Loc : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public string this[string key] => Strings.GetString(key, _culture) ?? $"#{key}";
+    /// <summary>
+    /// The connected kind of controller. Texts can have a variant for it, e.g. "Buttons_Cross_Xbox" (A)
+    /// for "Buttons_Cross"; the plain texts are the ones for the DualSense.
+    /// </summary>
+    public ControllerKind Controller
+    {
+        get => _controller;
+        set
+        {
+            if (_controller == value)
+                return;
+            _controller = value;
+            RefreshAll();
+        }
+    }
+
+    public string this[string key] =>
+        Strings.GetString($"{key}_{_controller}", _culture) ?? Strings.GetString(key, _culture) ?? $"#{key}";
 
     public string Language
     {
@@ -48,9 +67,15 @@ public sealed class Loc : INotifyPropertyChanged
             _culture = CultureInfo.GetCultureInfo(value);
             AppSettings.Current.Language = value;
             AppSettings.Current.Save();
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Language)));
+            RefreshAll();
         }
+    }
+
+    /// <summary>Lists and labels listen to Language, texts to the indexer.</summary>
+    private void RefreshAll()
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Language)));
     }
 
     public static string Get(string key) => Instance[key];

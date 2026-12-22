@@ -17,7 +17,8 @@
                     <ItemsControl ItemsSource="{Binding Rows}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6"
+                                            Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVisibility}}">
                                     <TextBlock Width="130" VerticalAlignment="Center">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
@@ -80,10 +81,12 @@
                     <StackPanel>
                         <TextBlock Text="{local:Tr Heading_QuickSetup}" Style="{StaticResource Heading}" />
                         <Button Content="{local:Tr Mapping_MicMute}" Style="{StaticResource ActionButton}" HorizontalAlignment="Left"
-                                Margin="0,0,0,8" Click="MicMute_Click" />
+                                Margin="0,0,0,8" Click="MicMute_Click"
+                                Visibility="{Binding DataContext.Features, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource FlagVisibility}, ConverterParameter=MicLed}" />
                         <Button Content="{local:Tr Mapping_ResetAll}" Style="{StaticResource ActionButton}" HorizontalAlignment="Left"
                                 Margin="0,0,0,10" Click="ResetAll_Click" />
-                        <TextBlock Text="{local:Tr Mapping_MicHint}" Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                        <TextBlock Text="{local:Tr Mapping_MicHint}" Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap"
+                                   Visibility="{Binding DataContext.Features, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource FlagVisibility}, ConverterParameter=MicLed}" />
                     </StackPanel>
                 </Border>
 

@@ -69,6 +69,16 @@ public class SdlTests
         Assert.Equal(XInputPads.Match.Virtual, Find(0, out _, ours));
     }
 
+    [Theory]
+    [InlineData(SDL_GamepadType.SDL_GAMEPAD_TYPE_XBOX360, 0x045E, SDL_GamepadButtonLabel.SDL_GAMEPAD_BUTTON_LABEL_A, ControllerKind.Xbox)]
+    [InlineData(SDL_GamepadType.SDL_GAMEPAD_TYPE_PS4, 0x054C, SDL_GamepadButtonLabel.SDL_GAMEPAD_BUTTON_LABEL_CROSS, ControllerKind.DualShock)]
+    [InlineData(SDL_GamepadType.SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO, 0x057E, SDL_GamepadButtonLabel.SDL_GAMEPAD_BUTTON_LABEL_B, ControllerKind.Nintendo)]
+    [InlineData(SDL_GamepadType.SDL_GAMEPAD_TYPE_STANDARD, 0x28DE, SDL_GamepadButtonLabel.SDL_GAMEPAD_BUTTON_LABEL_A, ControllerKind.Steam)]
+    [InlineData(SDL_GamepadType.SDL_GAMEPAD_TYPE_STANDARD, 0x2DC8, SDL_GamepadButtonLabel.SDL_GAMEPAD_BUTTON_LABEL_B, ControllerKind.Nintendo)]
+    [InlineData(SDL_GamepadType.SDL_GAMEPAD_TYPE_UNKNOWN, 0, SDL_GamepadButtonLabel.SDL_GAMEPAD_BUTTON_LABEL_UNKNOWN, ControllerKind.Xbox)]
+    public void ButtonNamesFollowTheController(SDL_GamepadType type, int vendor, SDL_GamepadButtonLabel south, ControllerKind expected) =>
+        Assert.Equal(expected, SdlConvert.Kind(type, vendor, south));
+
     [Fact]
     public void EveryButtonIsMappedOnce()
     {

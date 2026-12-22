@@ -55,6 +55,21 @@ public sealed class EqualsVisibilityConverter : IValueConverter
 }
 
 /// <summary>
+/// Visible when a flags value contains one of the flags named in ConverterParameter; used to leave out
+/// what the connected controller doesn't have.
+/// </summary>
+public sealed class FlagVisibilityConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is Enum flags && (System.Convert.ToInt64(flags) & System.Convert.ToInt64(Enum.Parse(flags.GetType(), (string)parameter))) != 0
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>
 /// Translated name of an enum value, looked up as "{EnumType}_{Value}" in the string resources.
 /// Used as a MultiBinding with Loc.Language as second input so it refreshes when the language changes.
 /// </summary>

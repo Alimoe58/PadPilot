@@ -19,14 +19,12 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+        <!-- One row: a panel the controller has no use for leaves its place to the other one -->
+        <UniformGrid Rows="1">
 
             <!-- Touchpad mouse -->
-            <Border Style="{StaticResource Panel}" VerticalAlignment="Top">
+            <Border Style="{StaticResource Panel}" VerticalAlignment="Top"
+                    Visibility="{Binding DataContext.Features, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource FlagVisibility}, ConverterParameter=Touchpad}">
                 <StackPanel>
                     <TextBlock Text="{local:Tr Heading_TouchpadMouse}" Style="{StaticResource Heading}" />
                     <CheckBox IsChecked="{Binding TouchpadEnabled}" Margin="0,0,0,12">
@@ -66,7 +64,8 @@
             </Border>
 
             <!-- Gyro mouse -->
-            <Border Grid.Column="1" Style="{StaticResource Panel}" VerticalAlignment="Top">
+            <Border Style="{StaticResource Panel}" VerticalAlignment="Top"
+                    Visibility="{Binding DataContext.Features, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource FlagVisibility}, ConverterParameter=Motion}">
                 <StackPanel>
                     <TextBlock Text="{local:Tr Heading_GyroMouse}" Style="{StaticResource Heading}" />
                     <TextBlock Text="{local:Tr Mouse_GyroSwitchedOff}" Foreground="#F59E0B" TextWrapping="Wrap" Margin="0,0,0,10"
@@ -102,6 +101,6 @@
                     <TextBlock Text="{local:Tr Mouse_GyroHint}" Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
-        </Grid>
+        </UniformGrid>
     </ScrollViewer>
 </UserControl>

@@ -17,6 +17,7 @@ public sealed class ButtonMappingRow : ObservableObject
     private MouseAction _mouse;
     private SpecialAction _special;
     private bool _isCapturing;
+    private bool _isAvailable = true;
 
     public ButtonMappingRow(Buttons button)
     {
@@ -25,6 +26,9 @@ public sealed class ButtonMappingRow : ObservableObject
     }
 
     public Buttons Button { get; }
+
+    /// <summary>False when the connected controller doesn't have this button; its action is kept.</summary>
+    public bool IsAvailable { get => _isAvailable; set => Set(ref _isAvailable, value); }
 
     /// <summary>Raised when the row's action changed.</summary>
     public event Action? Changed;
@@ -136,6 +140,12 @@ public sealed class MappingViewModel : ObservableObject
     public static IReadOnlyList<MouseAction> MouseActions { get; } = Enum.GetValues<MouseAction>();
     public static IReadOnlyList<SpecialAction> SpecialActions { get; } = Enum.GetValues<SpecialAction>();
     public static IReadOnlyList<StickMode> StickModes { get; } = Enum.GetValues<StickMode>();
+
+    public void SetAvailable(Buttons buttons)
+    {
+        foreach (var row in Rows)
+            row.IsAvailable = (buttons & row.Button) != 0;
+    }
 
     public StickMode LeftStick { get => _leftStick; set { if (Set(ref _leftStick, value)) Push(); } }
     public StickMode RightStick { get => _rightStick; set { if (Set(ref _rightStick, value)) Push(); } }

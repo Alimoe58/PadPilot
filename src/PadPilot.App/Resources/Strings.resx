@@ -13,7 +13,6 @@
   <data name="Label_Battery" xml:space="preserve"><value>Battery</value></data>
   <data name="Battery_Charging" xml:space="preserve"><value>{0} % (charging)</value></data>
   <data name="Battery_Full" xml:space="preserve"><value>100 % (full)</value></data>
-  <data name="Battery_Unknown" xml:space="preserve"><value>unknown</value></data>
   <data name="Report_Rate" xml:space="preserve"><value>{0} reports/s</value></data>
   <data name="Heading_Sticks" xml:space="preserve"><value>STICKS</value></data>
   <data name="Heading_Triggers" xml:space="preserve"><value>TRIGGERS</value></data>
@@ -61,7 +60,6 @@
   <data name="LedBrightness_High" xml:space="preserve"><value>Bright</value></data>
   <data name="LedBrightness_Medium" xml:space="preserve"><value>Medium</value></data>
   <data name="LedBrightness_Low" xml:space="preserve"><value>Dim</value></data>
-  <data name="Button_Mute" xml:space="preserve"><value>Mute</value></data>
   <data name="Tab_Sticks" xml:space="preserve"><value>Sticks &amp; deadzones</value></data>
   <data name="Heading_LeftStick" xml:space="preserve"><value>LEFT STICK</value></data>
   <data name="Heading_RightStick" xml:space="preserve"><value>RIGHT STICK</value></data>
@@ -363,4 +361,102 @@ Update now?</value></data>
   <data name="Heading_Advanced" xml:space="preserve"><value>ADVANCED</value></data>
   <data name="Emu_Hint" xml:space="preserve"><value>Sticks and triggers pass through your deadzones. Lightbar, LEDs and adaptive triggers stay active while games use the virtual controller.</value></data>
   <data name="Mods_OverridesActive" xml:space="preserve"><value>A mod is currently controlling parts of the output (lightbar, triggers …). Your own lightbar and trigger settings apply again after "Reset".</value></data>
+  <!-- Short names on the live view. "_Xbox" and so on: names for that kind of controller, see Loc.Controller -->
+  <data name="Key_Cross" xml:space="preserve"><value>✕</value></data>
+  <data name="Key_Circle" xml:space="preserve"><value>○</value></data>
+  <data name="Key_Square" xml:space="preserve"><value>□</value></data>
+  <data name="Key_Triangle" xml:space="preserve"><value>△</value></data>
+  <data name="Key_L1" xml:space="preserve"><value>L1</value></data>
+  <data name="Key_R1" xml:space="preserve"><value>R1</value></data>
+  <data name="Key_L2" xml:space="preserve"><value>L2</value></data>
+  <data name="Key_R2" xml:space="preserve"><value>R2</value></data>
+  <data name="Key_L3" xml:space="preserve"><value>L3</value></data>
+  <data name="Key_R3" xml:space="preserve"><value>R3</value></data>
+  <data name="Key_Options" xml:space="preserve"><value>Options</value></data>
+  <data name="Key_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Key_PS" xml:space="preserve"><value>PS</value></data>
+  <data name="Key_TouchpadClick" xml:space="preserve"><value>Touchpad</value></data>
+  <data name="Key_Mute" xml:space="preserve"><value>Mute</value></data>
+  <data name="Key_Create_DualShock" xml:space="preserve"><value>Share</value></data>
+  <data name="Buttons_Create_DualShock" xml:space="preserve"><value>Share</value></data>
+  <data name="Key_Cross_Xbox" xml:space="preserve"><value>A</value></data>
+  <data name="Buttons_Cross_Xbox" xml:space="preserve"><value>A</value></data>
+  <data name="Key_Circle_Xbox" xml:space="preserve"><value>B</value></data>
+  <data name="Buttons_Circle_Xbox" xml:space="preserve"><value>B</value></data>
+  <data name="Key_Square_Xbox" xml:space="preserve"><value>X</value></data>
+  <data name="Buttons_Square_Xbox" xml:space="preserve"><value>X</value></data>
+  <data name="Key_Triangle_Xbox" xml:space="preserve"><value>Y</value></data>
+  <data name="Buttons_Triangle_Xbox" xml:space="preserve"><value>Y</value></data>
+  <data name="Key_L1_Xbox" xml:space="preserve"><value>LB</value></data>
+  <data name="Buttons_L1_Xbox" xml:space="preserve"><value>LB</value></data>
+  <data name="Key_R1_Xbox" xml:space="preserve"><value>RB</value></data>
+  <data name="Buttons_R1_Xbox" xml:space="preserve"><value>RB</value></data>
+  <data name="Key_L2_Xbox" xml:space="preserve"><value>LT</value></data>
+  <data name="Buttons_L2_Xbox" xml:space="preserve"><value>LT</value></data>
+  <data name="Key_R2_Xbox" xml:space="preserve"><value>RT</value></data>
+  <data name="Buttons_R2_Xbox" xml:space="preserve"><value>RT</value></data>
+  <data name="Key_L3_Xbox" xml:space="preserve"><value>LS</value></data>
+  <data name="Buttons_L3_Xbox" xml:space="preserve"><value>LS (left stick)</value></data>
+  <data name="Key_R3_Xbox" xml:space="preserve"><value>RS</value></data>
+  <data name="Buttons_R3_Xbox" xml:space="preserve"><value>RS (right stick)</value></data>
+  <data name="Key_Options_Xbox" xml:space="preserve"><value>Menu</value></data>
+  <data name="Buttons_Options_Xbox" xml:space="preserve"><value>Menu / Start</value></data>
+  <data name="Key_Create_Xbox" xml:space="preserve"><value>View</value></data>
+  <data name="Buttons_Create_Xbox" xml:space="preserve"><value>View / Back</value></data>
+  <data name="Key_PS_Xbox" xml:space="preserve"><value>Xbox</value></data>
+  <data name="Buttons_PS_Xbox" xml:space="preserve"><value>Xbox button</value></data>
+  <data name="Key_Mute_Xbox" xml:space="preserve"><value>Share</value></data>
+  <data name="Buttons_Mute_Xbox" xml:space="preserve"><value>Share button</value></data>
+  <data name="GyroActivation_HoldL1_Xbox" xml:space="preserve"><value>While holding LB</value></data>
+  <data name="GyroActivation_HoldR1_Xbox" xml:space="preserve"><value>While holding RB</value></data>
+  <data name="GyroActivation_HoldL2_Xbox" xml:space="preserve"><value>While holding LT</value></data>
+  <data name="Key_Cross_Nintendo" xml:space="preserve"><value>B</value></data>
+  <data name="Buttons_Cross_Nintendo" xml:space="preserve"><value>B</value></data>
+  <data name="Key_Circle_Nintendo" xml:space="preserve"><value>A</value></data>
+  <data name="Buttons_Circle_Nintendo" xml:space="preserve"><value>A</value></data>
+  <data name="Key_Square_Nintendo" xml:space="preserve"><value>Y</value></data>
+  <data name="Buttons_Square_Nintendo" xml:space="preserve"><value>Y</value></data>
+  <data name="Key_Triangle_Nintendo" xml:space="preserve"><value>X</value></data>
+  <data name="Buttons_Triangle_Nintendo" xml:space="preserve"><value>X</value></data>
+  <data name="Key_L1_Nintendo" xml:space="preserve"><value>L</value></data>
+  <data name="Buttons_L1_Nintendo" xml:space="preserve"><value>L</value></data>
+  <data name="Key_R1_Nintendo" xml:space="preserve"><value>R</value></data>
+  <data name="Buttons_R1_Nintendo" xml:space="preserve"><value>R</value></data>
+  <data name="Key_L2_Nintendo" xml:space="preserve"><value>ZL</value></data>
+  <data name="Buttons_L2_Nintendo" xml:space="preserve"><value>ZL</value></data>
+  <data name="Key_R2_Nintendo" xml:space="preserve"><value>ZR</value></data>
+  <data name="Buttons_R2_Nintendo" xml:space="preserve"><value>ZR</value></data>
+  <data name="Key_L3_Nintendo" xml:space="preserve"><value>LS</value></data>
+  <data name="Buttons_L3_Nintendo" xml:space="preserve"><value>LS (left stick)</value></data>
+  <data name="Key_R3_Nintendo" xml:space="preserve"><value>RS</value></data>
+  <data name="Buttons_R3_Nintendo" xml:space="preserve"><value>RS (right stick)</value></data>
+  <data name="Key_Options_Nintendo" xml:space="preserve"><value>+</value></data>
+  <data name="Buttons_Options_Nintendo" xml:space="preserve"><value>+ (Plus)</value></data>
+  <data name="Key_Create_Nintendo" xml:space="preserve"><value>−</value></data>
+  <data name="Buttons_Create_Nintendo" xml:space="preserve"><value>− (Minus)</value></data>
+  <data name="Key_PS_Nintendo" xml:space="preserve"><value>Home</value></data>
+  <data name="Buttons_PS_Nintendo" xml:space="preserve"><value>Home button</value></data>
+  <data name="Key_Mute_Nintendo" xml:space="preserve"><value>Capture</value></data>
+  <data name="Buttons_Mute_Nintendo" xml:space="preserve"><value>Capture button</value></data>
+  <data name="GyroActivation_HoldL1_Nintendo" xml:space="preserve"><value>While holding L</value></data>
+  <data name="GyroActivation_HoldR1_Nintendo" xml:space="preserve"><value>While holding R</value></data>
+  <data name="GyroActivation_HoldL2_Nintendo" xml:space="preserve"><value>While holding ZL</value></data>
+  <data name="Key_Cross_Steam" xml:space="preserve"><value>A</value></data>
+  <data name="Buttons_Cross_Steam" xml:space="preserve"><value>A</value></data>
+  <data name="Key_Circle_Steam" xml:space="preserve"><value>B</value></data>
+  <data name="Buttons_Circle_Steam" xml:space="preserve"><value>B</value></data>
+  <data name="Key_Square_Steam" xml:space="preserve"><value>X</value></data>
+  <data name="Buttons_Square_Steam" xml:space="preserve"><value>X</value></data>
+  <data name="Key_Triangle_Steam" xml:space="preserve"><value>Y</value></data>
+  <data name="Buttons_Triangle_Steam" xml:space="preserve"><value>Y</value></data>
+  <data name="Key_Options_Steam" xml:space="preserve"><value>Menu</value></data>
+  <data name="Buttons_Options_Steam" xml:space="preserve"><value>Menu</value></data>
+  <data name="Key_Create_Steam" xml:space="preserve"><value>View</value></data>
+  <data name="Buttons_Create_Steam" xml:space="preserve"><value>View</value></data>
+  <data name="Key_PS_Steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Buttons_PS_Steam" xml:space="preserve"><value>Steam button</value></data>
+  <data name="Key_Mute_Steam" xml:space="preserve"><value>Quick access</value></data>
+  <data name="Buttons_Mute_Steam" xml:space="preserve"><value>Quick access button</value></data>
+  <data name="Tab_Rumble" xml:space="preserve"><value>Rumble</value></data>
+  <data name="Power_NotSupported" xml:space="preserve"><value>PadPilot can't turn off this controller.</value></data>
 </root>

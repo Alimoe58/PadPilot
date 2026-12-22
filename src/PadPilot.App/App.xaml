@@ -26,6 +26,7 @@
         <local:StickOffsetConverter x:Key="StickOffset" />
         <local:EqualsVisibilityConverter x:Key="EqualsVisibility" />
         <local:NotConverter x:Key="Not" />
+        <local:FlagVisibilityConverter x:Key="FlagVisibility" />
         <views:PresetProfileConverter x:Key="PresetProfile" />
 
         <!-- Translated enum value; used by every list of options -->

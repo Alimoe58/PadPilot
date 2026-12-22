@@ -157,15 +157,15 @@ public sealed class TriggerDeadzoneViewModel : ObservableObject
     private double _rawPercent;
     private double _outputPercent;
 
-    public TriggerDeadzoneViewModel(string name, DeadzoneSettings settings)
+    public TriggerDeadzoneViewModel(Buttons button, DeadzoneSettings settings)
     {
-        Name = name;
+        Button = button;
         _settings = settings;
         _inner = (int)Math.Round(settings.Inner * 100);
         _outer = (int)Math.Round(settings.Outer * 100);
     }
 
-    public string Name { get; }
+    public Buttons Button { get; }
     public DeadzoneSettings Settings => _settings;
 
     public int Inner { get => _inner; set { if (Set(ref _inner, value)) SettingsChanged(); } }
@@ -199,8 +199,8 @@ public sealed class DeadzonesViewModel
     {
         LeftStick = new StickDeadzoneViewModel(settings.LeftStick);
         RightStick = new StickDeadzoneViewModel(settings.RightStick);
-        L2 = new TriggerDeadzoneViewModel("L2", settings.L2);
-        R2 = new TriggerDeadzoneViewModel("R2", settings.R2);
+        L2 = new TriggerDeadzoneViewModel(Buttons.L2, settings.L2);
+        R2 = new TriggerDeadzoneViewModel(Buttons.R2, settings.R2);
     }
 
     public StickDeadzoneViewModel LeftStick { get; }

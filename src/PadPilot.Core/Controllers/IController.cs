@@ -5,6 +5,10 @@ public enum ControllerKind
 {
     Generic,
     DualSense,
+    DualShock,
+    Xbox,
+    Nintendo,
+    Steam,
 }
 
 /// <summary>What a controller can do. Outputs it doesn't have are ignored by <see cref="IController.Send"/>.</summary>
@@ -34,6 +38,9 @@ public interface IController : IDisposable
     string DisplayName { get; }
     ControllerKind Kind { get; }
     ControllerFeatures Features { get; }
+
+    /// <summary>Buttons this controller has; the app leaves out the others.</summary>
+    Buttons AvailableButtons { get; }
 
     /// <summary>Support for this controller was never tested with a real one; the app says so.</summary>
     bool IsExperimental { get; }

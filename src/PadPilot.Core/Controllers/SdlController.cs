@@ -48,6 +48,13 @@ public sealed unsafe class SdlController : IController
             ? ConnectionType.Bluetooth
             : ConnectionType.Usb;
 
+        Kind = SdlConvert.Kind(SDL_GetRealGamepadType(pad), VendorId, SDL_GetGamepadButtonLabel(pad, SDL_GamepadButton.SDL_GAMEPAD_BUTTON_SOUTH));
+        foreach (var (sdl, button) in SdlConvert.ButtonMap)
+            if (SDL_GamepadHasButton(pad, sdl))
+                AvailableButtons |= button;
+        if (SDL_GamepadHasAxis(pad, SDL_GamepadAxis.SDL_GAMEPAD_AXIS_LEFT_TRIGGER)) AvailableButtons |= Buttons.L2;
+        if (SDL_GamepadHasAxis(pad, SDL_GamepadAxis.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)) AvailableButtons |= Buttons.R2;
+
         // Two pads (Steam): the right one works as mouse, like on the Steam controllers themselves.
         _touchpad = SDL_GetNumGamepadTouchpads(pad) - 1;
         bool gyro = SDL_GamepadHasSensor(pad, SDL_SensorType.SDL_SENSOR_GYRO);
@@ -71,7 +78,8 @@ public sealed unsafe class SdlController : IController
     internal bool IsGone => _gone;
 
     public string DisplayName { get; }
-    public ControllerKind Kind => ControllerKind.Generic;
+    public ControllerKind Kind { get; }
+    public Buttons AvailableButtons { get; }
 
     /// <summary>Whether there is a battery is only known once the controller has reported it.</summary>
     public ControllerFeatures Features =>

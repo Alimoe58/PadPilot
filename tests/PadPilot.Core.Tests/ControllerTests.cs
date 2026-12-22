@@ -15,6 +15,7 @@ public class ControllerTests
         public string DisplayName => "Fake pad";
         public ControllerKind Kind => ControllerKind.Generic;
         public ControllerFeatures Features => ControllerFeatures.Rumble;
+        public Buttons AvailableButtons => ~Buttons.None;
         public bool IsExperimental => true;
         public ConnectionType Connection => ConnectionType.Usb;
         public int VendorId => 0x1234;

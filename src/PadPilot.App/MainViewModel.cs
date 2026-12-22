@@ -12,6 +12,7 @@ public enum ButtonLayout
 {
     Generic,
     PlayStation5,
+    OffsetSticks,
 }
 
 public sealed class MainViewModel : ObservableObject, IDisposable
@@ -56,6 +57,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private Task _hidHideWork = Task.CompletedTask;
     private string _statusKey = "Status_Searching";
 
+    /// <summary>Without a controller all pages are shown, so everything can be set up beforehand.</summary>
+    private const ControllerFeatures Everything = ~ControllerFeatures.None;
+
     private ControllerState _state = new();
     private string _status = "";
     private string _connection = "–";
@@ -68,6 +72,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool _isBluetooth;
     private bool _isConnected;
     private bool _isExperimental;
+    private bool _hasBattery;
+    private ControllerFeatures _features = Everything;
+    private Buttons _availableButtons = ~Buttons.None;
     private string _batteryGlyph = "";
     private string _powerMessage = "";
 
@@ -85,13 +92,39 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     /// <summary>The connected controller is one PadPilot was never tested with.</summary>
     public bool IsExperimental { get => _isExperimental; private set => Set(ref _isExperimental, value); }
 
+    /// <summary>What the connected controller can do; pages and settings for anything else are hidden.</summary>
+    public ControllerFeatures Features
+    {
+        get => _features;
+        private set
+        {
+            if (!Set(ref _features, value))
+                return;
+            OnPropertyChanged(nameof(HasLights));
+            OnPropertyChanged(nameof(LightsTitle));
+            OnPropertyChanged(nameof(LightsGlyph));
+            OnPropertyChanged(nameof(CanTurnOff));
+        }
+    }
+
+    public Buttons AvailableButtons { get => _availableButtons; private set => Set(ref _availableButtons, value); }
+
+    /// <summary>The lightbar page also holds the rumble test, which is all that's left of it without lights.</summary>
+    public string LightsTitle => Loc.Get(HasLights ? "Tab_Lightbar" : "Tab_Rumble");
+    public string LightsGlyph => HasLights ? "\uEA80" : "\uE877";
+    public bool HasLights => (Features & (ControllerFeatures.Lightbar | ControllerFeatures.PlayerLeds | ControllerFeatures.MicLed)) != 0;
+
+    public bool CanTurnOff => IsConnected && Features.HasFlag(ControllerFeatures.TurnOff);
+
+    /// <summary>False when the controller has no battery or doesn't report it.</summary>
+    public bool HasBattery { get => _hasBattery; private set => Set(ref _hasBattery, value); }
+
     /// <summary>Icon for the header: Bluetooth or cable.</summary>
     public string ConnectionGlyph => IsBluetooth ? "" : "";
 
     /// <summary>Battery icon for the header: empty to full in 11 steps, with a plug while charging.</summary>
     public string BatteryGlyph { get => _batteryGlyph; private set => Set(ref _batteryGlyph, value); }
 
-    /// <summary>Connected over Bluetooth: only then can PadPilot turn the controller off.</summary>
     public bool IsBluetooth
     {
         get => _isBluetooth;
@@ -292,6 +325,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (_device == null)
             return;
         PowerMessage = _device.Connection != ConnectionType.Bluetooth ? Loc.Get("Power_UsbOnly")
+            : !_device.Features.HasFlag(ControllerFeatures.TurnOff) ? Loc.Get("Power_NotSupported")
             : _device.TurnOff() ? Loc.Get("Power_TurnedOff")
             : Loc.Get("Power_Failed");
     }
@@ -401,6 +435,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             ControllerName = "";
             State = new ControllerState();
             IsConnected = false;
+            HasBattery = false;
+            AdaptTo(ControllerKind.DualSense, Everything, ~Buttons.None);
             Output.LeftTrigger.Live = Output.RightTrigger.Live = -1;
             UpdateTexts();
             return;
@@ -421,7 +457,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _outputDirty = true;
         _statusKey = _device.IsExperimental ? "Status_ConnectedExperimental" : "Status_Connected";
         ControllerName = _device.DisplayName;
-        Layout = _device.Kind == ControllerKind.DualSense ? ButtonLayout.PlayStation5 : ButtonLayout.Generic;
+        Layout = _device.Kind switch
+        {
+            ControllerKind.DualSense => ButtonLayout.PlayStation5,
+            ControllerKind.Xbox or ControllerKind.Nintendo => ButtonLayout.OffsetSticks,
+            _ => ButtonLayout.Generic,
+        };
         _emulation.Attach(_device);
         _mouse.Attach(_device);
         _mapping.Attach(_device);
@@ -431,9 +472,20 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         IsBluetooth = _device.Connection == ConnectionType.Bluetooth;
         IsConnected = true;
         IsExperimental = _device.IsExperimental;
+        AdaptTo(_device.Kind, _device.Features, _device.AvailableButtons);
         PowerMessage = "";
         Connection = _device.Connection == ConnectionType.Usb ? "USB" : "Bluetooth";
         UpdateTexts();
+    }
+
+    /// <summary>Button names, pages and rows that fit the controller.</summary>
+    private void AdaptTo(ControllerKind kind, ControllerFeatures features, Buttons buttons)
+    {
+        Features = features;
+        AvailableButtons = buttons;
+        Mapping.SetAvailable(buttons);
+        Loc.Instance.Controller = kind;
+        OnPropertyChanged(nameof(CanTurnOff));
     }
 
     private void CloseDevice()
@@ -453,6 +505,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     /// <summary>Rebuilds texts that are composed in code; called on connect changes and language switches.</summary>
     private void UpdateTexts()
     {
+        OnPropertyChanged(nameof(LightsTitle));
         Status = _statusKey.StartsWith("Status_Connected", StringComparison.Ordinal) ? Loc.Format(_statusKey, ControllerName) : Loc.Get(_statusKey);
         if (_device != null && _device.TryGetLatest(out var state, out _))
             ShowBattery(state!);
@@ -461,6 +514,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void ShowBattery(ControllerState state)
     {
         Battery = FormatBattery(state);
+        HasBattery = state.Charge != ChargeStatus.Unknown;
         // Segoe icons: Battery0–9 at E850–E859 and BatteryCharging0–9 at E85A–E863;
         // the full ones sit elsewhere (Battery10 E83F, BatteryCharging10 EA93).
         int level = Math.Clamp((int)Math.Round(state.BatteryPercent / 10.0), 0, 10);
@@ -479,7 +533,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         ChargeStatus.Charging => Loc.Format("Battery_Charging", state.BatteryPercent),
         ChargeStatus.Full => Loc.Get("Battery_Full"),
-        ChargeStatus.Unknown => Loc.Get("Battery_Unknown"),
+        ChargeStatus.Unknown => "\u2013",
         _ => $"{state.BatteryPercent} %",
     };
 

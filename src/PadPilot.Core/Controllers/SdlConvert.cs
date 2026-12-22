@@ -36,6 +36,21 @@ public static class SdlConvert
         (SDL_GamepadButton.SDL_GAMEPAD_BUTTON_MISC1, Buttons.Mute), // Xbox share, Switch capture
     ];
 
+    /// <summary>Decides which button names are shown. Unknown controllers mostly have Xbox-style A/B/X/Y buttons.</summary>
+    /// <param name="southLabel">What is printed on the lower face button.</param>
+    public static ControllerKind Kind(SDL_GamepadType type, int vendorId, SDL_GamepadButtonLabel southLabel) => type switch
+    {
+        _ when vendorId == 0x28DE => ControllerKind.Steam,
+        SDL_GamepadType.SDL_GAMEPAD_TYPE_PS3 or SDL_GamepadType.SDL_GAMEPAD_TYPE_PS4 or SDL_GamepadType.SDL_GAMEPAD_TYPE_PS5 => ControllerKind.DualShock,
+        SDL_GamepadType.SDL_GAMEPAD_TYPE_XBOX360 or SDL_GamepadType.SDL_GAMEPAD_TYPE_XBOXONE => ControllerKind.Xbox,
+        _ => southLabel switch
+        {
+            SDL_GamepadButtonLabel.SDL_GAMEPAD_BUTTON_LABEL_B => ControllerKind.Nintendo,
+            SDL_GamepadButtonLabel.SDL_GAMEPAD_BUTTON_LABEL_CROSS => ControllerKind.DualShock,
+            _ => ControllerKind.Xbox,
+        },
+    };
+
     /// <summary>−32768…32767 → 0–255 with 128 in the centre.</summary>
     public static byte Stick(short value) => (byte)(128 + value / 256); // rounds towards the centre: a resting stick can be -1
 

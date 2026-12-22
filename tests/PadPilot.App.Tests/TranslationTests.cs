@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using PadPilot.App;
 using PadPilot.Core;
+using PadPilot.Core.Controllers;
 using PadPilot.Core.Emulation;
 using PadPilot.Core.Mapping;
 using PadPilot.Core.Mouse;
@@ -58,6 +59,39 @@ public class TranslationTests
     {
         var missing = Enum.GetNames(type).Select(n => $"{type.Name}_{n}").Where(k => !English.ContainsKey(k));
         Assert.Empty(missing);
+    }
+
+    /// <summary>"Buttons_Cross_Xbox" replaces "Buttons_Cross" for Xbox controllers; a typo in the name would never be shown.</summary>
+    [Fact]
+    public void ControllerVariantsBelongToAText()
+    {
+        var kinds = Enum.GetNames<ControllerKind>().Select(k => "_" + k).ToList();
+        var variants = English.Keys.Where(k => kinds.Any(s => k.EndsWith(s, StringComparison.Ordinal))).ToList();
+        Assert.NotEmpty(variants);
+        Assert.Empty(variants.Where(v => !English.ContainsKey(v[..v.LastIndexOf('_')])));
+    }
+
+    [Fact]
+    public void ButtonNamesFollowTheConnectedController()
+    {
+        string Name(ControllerKind kind, string key)
+        {
+            Loc.Instance.Controller = kind;
+            return Loc.Get(key);
+        }
+        try
+        {
+            Assert.Equal("A", Name(ControllerKind.Xbox, "Key_Cross"));
+            Assert.Equal("B", Name(ControllerKind.Nintendo, "Key_Cross"));
+            Assert.Equal("ZL", Name(ControllerKind.Nintendo, "Buttons_L2"));
+            Assert.Equal("Share", Name(ControllerKind.DualShock, "Buttons_Create"));
+            Assert.Equal("L2", Name(ControllerKind.Steam, "Buttons_L2")); // no variant: the plain text
+            Assert.Equal("Create", Name(ControllerKind.DualSense, "Buttons_Create"));
+        }
+        finally
+        {
+            Loc.Instance.Controller = ControllerKind.DualSense;
+        }
     }
 
     [Fact]

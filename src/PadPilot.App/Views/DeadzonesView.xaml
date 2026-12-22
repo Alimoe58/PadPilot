@@ -102,7 +102,14 @@
         <!-- One trigger: deadzones plus raw / output bars -->
         <DataTemplate x:Key="TriggerPanel" DataType="{x:Type local:TriggerDeadzoneViewModel}">
             <StackPanel>
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <TextBlock FontWeight="SemiBold" Margin="0,0,0,6">
+                    <TextBlock.Text>
+                        <MultiBinding Converter="{StaticResource EnumLabel}">
+                            <Binding Path="Button" />
+                            <Binding Path="Language" Source="{x:Static local:Loc.Instance}" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
                 <DockPanel Margin="0,0,0,4">
                     <TextBlock Text="{local:Tr Dz_Inner}" Width="120" />
                     <TextBlock Text="{Binding Inner, StringFormat={}{0} %}" Width="44" DockPanel.Dock="Right" TextAlignment="Right" />

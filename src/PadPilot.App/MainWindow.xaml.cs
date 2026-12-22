@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -28,6 +28,16 @@ public partial class MainWindow : Window
                 UpdateTrayToolTip();
         };
         UpdateTrayToolTip();
+        // The page that is open may not exist for the controller that was just connected.
+        _viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.Features))
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (Pages.SelectedItem is TabItem { Visibility: not Visibility.Visible })
+                        Pages.SelectedItem = OverviewTab;
+                });
+        };
         _viewModel.LowBattery += percent => _tray.ShowWarning(Loc.Format("Battery_Low", percent));
         _viewModel.Profiles.ProfilesChanged += UpdateTrayProfiles;
         UpdateTrayProfiles();
