@@ -1,0 +1,469 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>  
+  <data name="Status_Searching" xml:space="preserve"><value>Suche Controller …</value></data>
+  <data name="Status_NotFound" xml:space="preserve"><value>Kein Controller gefunden – per USB-Kabel oder Bluetooth verbinden.</value></data>
+  <data name="Status_ConnectedExperimental" xml:space="preserve"><value>{0} verbunden (experimentell)</value></data>
+  <data name="Overview_Experimental" xml:space="preserve"><value>Experimentell: Dieser Controller wurde noch nie mit echter Hardware getestet. Wenn etwas nicht stimmt oder fehlt, melde es bitte über Einstellungen → Support.</value></data>
+  <data name="Status_Connected" xml:space="preserve"><value>{0} verbunden</value></data>
+  <data name="Label_Connection" xml:space="preserve"><value>Verbindung</value></data>
+  <data name="Label_Battery" xml:space="preserve"><value>Akku</value></data>
+  <data name="Battery_Charging" xml:space="preserve"><value>{0} % (lädt)</value></data>
+  <data name="Battery_Full" xml:space="preserve"><value>100 % (voll)</value></data>
+  <data name="Report_Rate" xml:space="preserve"><value>{0} Reports/s</value></data>
+  <data name="Heading_Sticks" xml:space="preserve"><value>STICKS</value></data>
+  <data name="Heading_Triggers" xml:space="preserve"><value>TRIGGER</value></data>
+  <data name="Heading_Buttons" xml:space="preserve"><value>TASTEN</value></data>
+  <data name="Heading_Touchpad" xml:space="preserve"><value>TOUCHPAD</value></data>
+  <data name="Heading_Motion" xml:space="preserve"><value>BEWEGUNGSSENSOREN (ROH)</value></data>
+  <data name="Heading_Raw" xml:space="preserve"><value>ROHDATEN (erste 48 Byte)</value></data>
+  <data name="Touch_Finger1" xml:space="preserve"><value>Finger 1</value></data>
+  <data name="Touch_Finger2" xml:space="preserve"><value>Finger 2</value></data>
+  <data name="Heading_Lightbar" xml:space="preserve"><value>LIGHTBAR</value></data>
+  <data name="Color_Red" xml:space="preserve"><value>Rot</value></data>
+  <data name="Color_Green" xml:space="preserve"><value>Grün</value></data>
+  <data name="Color_Blue" xml:space="preserve"><value>Blau</value></data>
+  <data name="Heading_Leds" xml:space="preserve"><value>LEDS</value></data>
+  <data name="Label_PlayerLeds" xml:space="preserve"><value>Spieler-LEDs</value></data>
+  <data name="Label_MicLed" xml:space="preserve"><value>Mikrofon-LED</value></data>
+  <data name="Heading_Rumble" xml:space="preserve"><value>RUMBLE</value></data>
+  <data name="Rumble_Left" xml:space="preserve"><value>Links (stark)</value></data>
+  <data name="Rumble_Right" xml:space="preserve"><value>Rechts (fein)</value></data>
+  <data name="Rumble_Stop" xml:space="preserve"><value>Rumble stoppen</value></data>
+  <data name="Trigger_Effect" xml:space="preserve"><value>Effekt</value></data>
+  <data name="Trigger_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Trigger_End" xml:space="preserve"><value>Ende</value></data>
+  <data name="Trigger_Strength" xml:space="preserve"><value>Stärke</value></data>
+  <data name="Trigger_Frequency" xml:space="preserve"><value>Frequenz (Hz)</value></data>
+  <data name="TriggerPreset_Custom" xml:space="preserve"><value>Eigene Einstellung</value></data>
+  <data name="TriggerPreset_Off" xml:space="preserve"><value>Aus (kein Effekt)</value></data>
+  <data name="TriggerPreset_Light" xml:space="preserve"><value>Leichter Widerstand (Gaspedal)</value></data>
+  <data name="TriggerPreset_Heavy" xml:space="preserve"><value>Starker Widerstand</value></data>
+  <data name="TriggerPreset_Brake" xml:space="preserve"><value>Bremspedal</value></data>
+  <data name="TriggerPreset_Bow" xml:space="preserve"><value>Bogen / Schleuder</value></data>
+  <data name="TriggerPreset_Click" xml:space="preserve"><value>Leichter Klick</value></data>
+  <data name="TriggerPreset_Pistol" xml:space="preserve"><value>Pistole</value></data>
+  <data name="TriggerPreset_Shotgun" xml:space="preserve"><value>Schrotflinte / schwere Waffe</value></data>
+  <data name="TriggerPreset_MachineGun" xml:space="preserve"><value>Maschinengewehr (Rattern)</value></data>
+  <data name="TriggerPreset_Engine" xml:space="preserve"><value>Motorbrummen</value></data>
+  <data name="TriggerMode_Off" xml:space="preserve"><value>Aus</value></data>
+  <data name="TriggerMode_Resistance" xml:space="preserve"><value>Widerstand</value></data>
+  <data name="TriggerMode_Section" xml:space="preserve"><value>Abschnitt</value></data>
+  <data name="TriggerMode_Weapon" xml:space="preserve"><value>Waffe</value></data>
+  <data name="TriggerMode_Vibration" xml:space="preserve"><value>Vibration</value></data>
+  <data name="MicLed_Off" xml:space="preserve"><value>Aus</value></data>
+  <data name="MicLed_On" xml:space="preserve"><value>An</value></data>
+  <data name="MicLed_Pulse" xml:space="preserve"><value>Pulsieren</value></data>
+  <data name="LedBrightness_High" xml:space="preserve"><value>Hell</value></data>
+  <data name="LedBrightness_Medium" xml:space="preserve"><value>Mittel</value></data>
+  <data name="LedBrightness_Low" xml:space="preserve"><value>Dunkel</value></data>
+  <data name="Tab_Sticks" xml:space="preserve"><value>Sticks &amp; Deadzones</value></data>
+  <data name="Heading_LeftStick" xml:space="preserve"><value>LINKER STICK</value></data>
+  <data name="Heading_RightStick" xml:space="preserve"><value>RECHTER STICK</value></data>
+  <data name="Heading_TriggerDeadzones" xml:space="preserve"><value>TRIGGER-DEADZONES</value></data>
+  <data name="Dz_Inner" xml:space="preserve"><value>Innere Deadzone</value></data>
+  <data name="Dz_Outer" xml:space="preserve"><value>Äußere Deadzone</value></data>
+  <data name="Dz_Shape" xml:space="preserve"><value>Form</value></data>
+  <data name="Dz_Reset" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="Dz_Hint" xml:space="preserve"><value>Deadzones wirken auf alles, was PadTuner ausgibt, z. B. die Xbox-Emulation (Schritt 3). Grauer Punkt = Rohposition, blauer Punkt = Ausgabe. Rot = innere Deadzone (wird ignoriert), orange gestrichelt = ab hier 100 %. Die Einstellungen werden beim Schließen gespeichert.</value></data>
+  <data name="DeadzoneShape_Radial" xml:space="preserve"><value>Rund (radial)</value></data>
+  <data name="DeadzoneShape_Axial" xml:space="preserve"><value>Kreuz (axial)</value></data>
+  <data name="Stick_Raw" xml:space="preserve"><value>Roh</value></data>
+  <data name="Stick_Output" xml:space="preserve"><value>Ausgabe</value></data>
+  <data name="Stick_Drift" xml:space="preserve"><value>Abstand zur Mitte</value></data>
+  <data name="Circ_Start" xml:space="preserve"><value>Rundheit testen</value></data>
+  <data name="Circ_Stop" xml:space="preserve"><value>Test beenden</value></data>
+  <data name="Circ_Hint" xml:space="preserve"><value>Den Stick ein paar Mal langsam am Rand entlang drehen.</value></data>
+  <data name="Circ_Result" xml:space="preserve"><value>Durchschnittlicher Fehler: {0:0.0} %  ·  erfasst: {1:0} %</value></data>
+  <data name="Tab_Settings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="Heading_Window" xml:space="preserve"><value>FENSTER</value></data>
+  <data name="Set_MinimizeToTray" xml:space="preserve"><value>Beim Minimieren in den Infobereich (Tray) verschieben</value></data>
+  <data name="Set_CloseToTray" xml:space="preserve"><value>Beim Schließen im Infobereich weiterlaufen lassen</value></data>
+  <data name="Set_StartMinimized" xml:space="preserve"><value>Minimiert im Infobereich starten</value></data>
+  <data name="Set_Hint" xml:space="preserve"><value>Im Infobereich öffnet ein Doppelklick auf das PadTuner-Symbol das Fenster, ein Rechtsklick zeigt das Menü mit „Beenden“. Die Controller-Einstellungen (Lightbar, Trigger …) bleiben aktiv, solange PadTuner im Infobereich läuft.</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>PadTuner öffnen</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Beenden</value></data>
+  <data name="Tray_Balloon" xml:space="preserve"><value>PadTuner läuft im Infobereich weiter.</value></data>
+  <data name="Color_Intensity" xml:space="preserve"><value>Intensität</value></data>
+  <data name="Color_Brightness" xml:space="preserve"><value>Helligkeit</value></data>
+  <data name="Tab_Emulation" xml:space="preserve"><value>Emulation</value></data>
+  <data name="Heading_Emulation" xml:space="preserve"><value>VIRTUELLER CONTROLLER</value></data>
+  <data name="Emu_Mode" xml:space="preserve"><value>Spiele sehen</value></data>
+  <data name="Emu_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="EmulationMode_Off" xml:space="preserve"><value>Nur den Controller (keine Emulation)</value></data>
+  <data name="EmulationMode_Xbox360" xml:space="preserve"><value>Einen Xbox-360-Controller</value></data>
+  <data name="EmulationMode_DualShock4" xml:space="preserve"><value>Einen DualShock-4-Controller</value></data>
+  <data name="EmulationStatus_Off" xml:space="preserve"><value>Aus</value></data>
+  <data name="EmulationStatus_WaitingForController" xml:space="preserve"><value>Warte auf den Controller – der virtuelle Controller startet, sobald er verbunden ist.</value></data>
+  <data name="EmulationStatus_Active" xml:space="preserve"><value>Aktiv – der virtuelle Controller ist verbunden.</value></data>
+  <data name="EmulationStatus_DriverMissing" xml:space="preserve"><value>Der ViGEmBus-Treiber wurde nicht gefunden. Bitte ViGEmBus installieren und PadTuner neu starten.</value></data>
+  <data name="EmulationStatus_Error" xml:space="preserve"><value>Fehler: {0}</value></data>
+  <data name="Emu_RumblePassthrough" xml:space="preserve"><value>Rumble aus Spielen an den Controller weitergeben</value></data>
+  <data name="Emu_GameRumbleLarge" xml:space="preserve"><value>Spiel-Rumble links (stark)</value></data>
+  <data name="Emu_GameRumbleSmall" xml:space="preserve"><value>Spiel-Rumble rechts (fein)</value></data>
+  <data name="Heading_HidHide" xml:space="preserve"><value>ECHTEN CONTROLLER VERSTECKEN (HIDHIDE)</value></data>
+  <data name="HidHide_NotInstalled" xml:space="preserve"><value>HidHide ist nicht installiert. Ohne HidHide sehen manche Spiele zwei Controller (den virtuellen und den echten Controller) und reagieren eventuell doppelt. Auf „HidHide installieren“ klicken, die Windows-Abfrage bestätigen und danach PC und PadTuner neu starten.</value></data>
+  <data name="HidHide_Installed" xml:space="preserve"><value>Beim Beenden von PadTuner oder Ausschalten der Emulation wird der Controller automatisch wieder freigegeben – nach einem Absturz beim nächsten Start. Falls das Verstecken direkt nach der HidHide-Installation nicht klappt, den PC einmal neu starten.</value></data>
+  <data name="HidHide_Hide" xml:space="preserve"><value>Echten Controller vor Spielen verstecken, solange die Emulation läuft</value></data>
+  <data name="HidHideState_Hidden" xml:space="preserve"><value>Versteckt – Spiele sehen nur den virtuellen Controller.</value></data>
+  <data name="HidHideState_Visible" xml:space="preserve"><value>Sichtbar – Spiele sehen den Controller.</value></data>
+  <data name="HidHideState_Error" xml:space="preserve"><value>HidHide-Fehler: {0}</value></data>
+  <data name="HidHide_Install" xml:space="preserve"><value>HidHide installieren</value></data>
+  <data name="Heading_Controller" xml:space="preserve"><value>CONTROLLER</value></data>
+  <data name="Set_GyroDisabled" xml:space="preserve"><value>Gyro komplett deaktivieren</value></data>
+  <data name="Set_GyroHint" xml:space="preserve"><value>PadTuner ignoriert dann alle Gyro- und Beschleunigungsdaten des Controllers: Anzeige, Emulation und Gyro-Funktionen bekommen nichts mehr. Programme, die den Controller direkt lesen (z. B. Steam), sind davon nicht betroffen – außer der Controller ist während der Emulation per HidHide versteckt.</value></data>
+  <data name="Motion_Disabled" xml:space="preserve"><value>Gyro ist deaktiviert (Tab „Einstellungen“).</value></data>
+  <data name="Tab_Mouse" xml:space="preserve"><value>Maus</value></data>
+  <data name="Heading_TouchpadMouse" xml:space="preserve"><value>TOUCHPAD ALS MAUS</value></data>
+  <data name="Heading_GyroMouse" xml:space="preserve"><value>GYRO ALS MAUS</value></data>
+  <data name="Mouse_TouchpadEnabled" xml:space="preserve"><value>Touchpad als Maus verwenden</value></data>
+  <data name="Mouse_Sensitivity" xml:space="preserve"><value>Empfindlichkeit</value></data>
+  <data name="Mouse_Acceleration" xml:space="preserve"><value>Beschleunigung</value></data>
+  <data name="Mouse_ScrollSpeed" xml:space="preserve"><value>Scroll-Tempo</value></data>
+  <data name="Mouse_RightHalf" xml:space="preserve"><value>Drücken auf der rechten Hälfte = Rechtsklick</value></data>
+  <data name="Mouse_TwoFingerScroll" xml:space="preserve"><value>Mit zwei Fingern scrollen</value></data>
+  <data name="Mouse_TapToClick" xml:space="preserve"><value>Antippen zum Klicken</value></data>
+  <data name="Mouse_TouchpadHint" xml:space="preserve"><value>Ein Finger bewegt den Zeiger, Drücken auf das Touchpad klickt (mit zwei Fingern darauf: Rechtsklick). Funktioniert parallel zur Emulation; in Spielen geht der Touchpad-Klick zusätzlich an den virtuellen Controller.</value></data>
+  <data name="Mouse_GyroEnabled" xml:space="preserve"><value>Mauszeiger durch Bewegen des Controllers steuern</value></data>
+  <data name="Mouse_Activation" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="GyroActivation_Always" xml:space="preserve"><value>Immer</value></data>
+  <data name="GyroActivation_HoldL1" xml:space="preserve"><value>Solange L1 gehalten wird</value></data>
+  <data name="GyroActivation_HoldR1" xml:space="preserve"><value>Solange R1 gehalten wird</value></data>
+  <data name="GyroActivation_HoldL2" xml:space="preserve"><value>Solange L2 gehalten wird</value></data>
+  <data name="GyroActivation_TouchpadTouched" xml:space="preserve"><value>Solange das Touchpad berührt wird</value></data>
+  <data name="Mouse_InvertX" xml:space="preserve"><value>Links/rechts umkehren</value></data>
+  <data name="Mouse_InvertY" xml:space="preserve"><value>Oben/unten umkehren</value></data>
+  <data name="Gyro_Calibrate" xml:space="preserve"><value>Gyro kalibrieren</value></data>
+  <data name="Gyro_Calibrating" xml:space="preserve"><value>Kalibriere – Controller hinlegen und nicht berühren (2 Sekunden) …</value></data>
+  <data name="Gyro_CalibrationFailed" xml:space="preserve"><value>Kalibrierung fehlgeschlagen: keine Daten vom Controller.</value></data>
+  <data name="Gyro_Calibrated" xml:space="preserve"><value>Ruhewert: X {0} · Y {1} · Z {2}</value></data>
+  <data name="Mouse_GyroSwitchedOff" xml:space="preserve"><value>Der Gyro ist in den Einstellungen deaktiviert – die Gyro-Maus bekommt keine Daten.</value></data>
+  <data name="Mouse_GyroHint" xml:space="preserve"><value>Den Controller nach links/rechts drehen bewegt den Zeiger seitlich, Kippen bewegt ihn nach oben/unten. Wandert der Zeiger, obwohl der Controller still liegt: Gyro kalibrieren.</value></data>
+  <data name="Tab_Mods" xml:space="preserve"><value>Mods</value></data>
+  <data name="Heading_ModUdp" xml:space="preserve"><value>UDP-SERVER</value></data>
+  <data name="Heading_ModFile" xml:space="preserve"><value>TEXTDATEI</value></data>
+  <data name="Heading_ModActivity" xml:space="preserve"><value>AKTIVITÄT</value></data>
+  <data name="Heading_ModProtocol" xml:space="preserve"><value>FÜR MOD-ENTWICKLER</value></data>
+  <data name="Mods_UdpEnabled" xml:space="preserve"><value>Befehle von Mods per UDP annehmen</value></data>
+  <data name="Mods_Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Mods_UdpOff" xml:space="preserve"><value>Aus</value></data>
+  <data name="Mods_UdpListening" xml:space="preserve"><value>Lauscht auf Port {0} (nur von diesem PC aus erreichbar)</value></data>
+  <data name="Mods_UdpError" xml:space="preserve"><value>Konnte nicht starten: {0}</value></data>
+  <data name="Mods_FileEnabled" xml:space="preserve"><value>Diese Datei auf Befehle überwachen (für Mods ohne UDP)</value></data>
+  <data name="Mods_OpenFolder" xml:space="preserve"><value>Ordner öffnen</value></data>
+  <data name="Mods_Received" xml:space="preserve"><value>Befehle</value></data>
+  <data name="Mods_Last" xml:space="preserve"><value>Zuletzt</value></data>
+  <data name="Mods_Invalid" xml:space="preserve"><value>ungültig: {0}</value></data>
+  <data name="Mods_StatusRequest" xml:space="preserve"><value>Statusabfrage</value></data>
+  <data name="Mods_SourceFile" xml:space="preserve"><value>Datei</value></data>
+  <data name="Mods_SendTest" xml:space="preserve"><value>Testbefehl senden</value></data>
+  <data name="Mods_Reset" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="Mods_ProtocolIntro" xml:space="preserve"><value>Mods schicken ein JSON-Objekt als UDP-Paket an 127.0.0.1 und den Port links (oder schreiben es in die Textdatei). Jedes Feld ist optional – nur was gesendet wird, ändert sich:</value></data>
+  <data name="Mods_ProtocolDetails" xml:space="preserve"><value>Trigger-Modi: off · resistance (start, strength) · section (start, end, strength) · weapon (start, end, strength) · vibration (start, strength, frequency). Positionen 0–9, Stärke 1–8. micLed: off/on/pulse. &quot;reset&quot;: true gibt die Kontrolle an PadTuner zurück. Ein leeres Objekt {} fragt nur den Status ab. Jedes Paket wird mit JSON beantwortet: Controller, Verbindung, Akku, Emulation. Ausführlich: docs/MOD-PROTOKOLL.md</value></data>
+  <data name="Label_Controller" xml:space="preserve"><value>Welcher Controller angezeigt und eingestellt wird. Der ausgewählte vibriert kurz.</value></data>
+  <data name="Profiles_Shared" xml:space="preserve"><value>Auch in Benutzung von {0}: Änderungen gelten dort ebenfalls. Um sie getrennt einzustellen, gib einem davon ein eigenes Profil.</value></data>
+  <data name="Battery_LowNamed" xml:space="preserve"><value>{0}: Akku niedrig, {1} %. Zeit zum Laden.</value></data>
+  <data name="Label_Profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="Tray_Profiles" xml:space="preserve"><value>Profil</value></data>
+  <data name="Heading_Profiles" xml:space="preserve"><value>PROFILE</value></data>
+  <data name="Profiles_Active" xml:space="preserve"><value>Aktives Profil</value></data>
+  <data name="Profiles_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Profiles_New" xml:space="preserve"><value>Als neues Profil speichern</value></data>
+  <data name="Profiles_Rename" xml:space="preserve"><value>Aktives umbenennen</value></data>
+  <data name="Profiles_Delete" xml:space="preserve"><value>Aktives löschen</value></data>
+  <data name="Profiles_OpenFolder" xml:space="preserve"><value>Profil-Ordner öffnen</value></data>
+  <data name="Profiles_Hint" xml:space="preserve"><value>Ein Profil enthält Lightbar, LEDs, adaptive Trigger, Deadzones, Emulation und Maus-Einstellungen. Änderungen landen automatisch im aktiven Profil (beim Wechseln und beim Beenden). Nicht im Profil: Gyro-Kalibrierung, Sprache, Fenster- und Mod-Optionen. Jeder Controller hat sein eigenes aktives Profil, das PadTuner sich merkt. Schnell wechseln oben im Fenster oder im Tray-Menü.</value></data>
+  <data name="Profiles_NameMissing" xml:space="preserve"><value>Bitte zuerst einen Namen eingeben.</value></data>
+  <data name="Profiles_NameTaken" xml:space="preserve"><value>Ein Profil „{0}“ gibt es schon.</value></data>
+  <data name="Profiles_Created" xml:space="preserve"><value>Profil „{0}“ angelegt und aktiv.</value></data>
+  <data name="Profiles_Renamed" xml:space="preserve"><value>Umbenannt in „{0}“.</value></data>
+  <data name="Profiles_Deleted" xml:space="preserve"><value>Profil „{0}“ gelöscht.</value></data>
+  <data name="Profiles_LastOne" xml:space="preserve"><value>Das letzte Profil kann nicht gelöscht werden.</value></data>
+  <data name="Profiles_LoadFailed" xml:space="preserve"><value>Profil „{0}“ konnte nicht gelesen werden.</value></data>
+  <data name="Heading_Games" xml:space="preserve"><value>SPIELE</value></data>
+  <data name="Games_AutoSwitch" xml:space="preserve"><value>Automatisch zum Profil eines Spiels wechseln, solange es läuft</value></data>
+  <data name="Games_Pick" xml:space="preserve"><value>Laufendes Programm</value></data>
+  <data name="Games_Link" xml:space="preserve"><value>Mit diesem Profil verknüpfen</value></data>
+  <data name="Games_Browse" xml:space="preserve"><value>.exe auswählen…</value></data>
+  <data name="Games_BrowseTitle" xml:space="preserve"><value>Programmdatei des Spiels auswählen</value></data>
+  <data name="Games_BrowseFilter" xml:space="preserve"><value>Programme</value></data>
+  <data name="Games_LinkedTo" xml:space="preserve"><value>Verknüpft mit</value></data>
+  <data name="Games_None" xml:space="preserve"><value>Noch keine Spiele mit diesem Profil verknüpft.</value></data>
+  <data name="Games_Remove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Games_PickFirst" xml:space="preserve"><value>Wähle zuerst ein laufendes Programm oder eine .exe-Datei aus.</value></data>
+  <data name="Games_AlreadyLinked" xml:space="preserve"><value>{0} ist schon mit „{1}“ verknüpft.</value></data>
+  <data name="Games_Linked" xml:space="preserve"><value>{0} ist jetzt mit „{1}“ verknüpft.</value></data>
+  <data name="Games_Moved" xml:space="preserve"><value>{0} war mit „{1}“ verknüpft und ist jetzt mit „{2}“ verknüpft (ein Spiel kann nur ein Profil haben).</value></data>
+  <data name="Games_Removed" xml:space="preserve"><value>{0} entfernt.</value></data>
+  <data name="Games_Running" xml:space="preserve"><value>{0} läuft – Profil „{1}“ ist aktiv.</value></data>
+  <data name="Games_Hint" xml:space="preserve"><value>Starte das Spiel, wähle es dann in der Liste aus und verknüpfe es mit dem aktiven Profil (oder wähle seine .exe aus). Kommt das Spiel in den Vordergrund, wechselt PadTuner bei allen verbundenen Controllern zu dessen Profil; wenn du das Spiel schließt, kommen ihre vorherigen Profile zurück. Beim Alt-Tab bleibt das Spielprofil aktiv, damit dem Spiel der virtuelle Controller nicht mitten im Spiel weggenommen wird. Wählst du ein Profil von Hand, pausiert das, bis das Spiel geschlossen ist.</value></data>
+  <data name="Set_StartWithWindows" xml:space="preserve"><value>Mit Windows starten (minimiert im Infobereich)</value></data>
+  <data name="Heading_Language" xml:space="preserve"><value>SPRACHE</value></data>
+  <data name="Label_Language" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Heading_Drivers" xml:space="preserve"><value>TREIBER</value></data>
+  <data name="Driver_ViGEmLabel" xml:space="preserve"><value>ViGEmBus (nötig)</value></data>
+  <data name="Driver_HidHideLabel" xml:space="preserve"><value>HidHide (optional)</value></data>
+  <data name="Driver_Installed" xml:space="preserve"><value>Installiert (Version {0})</value></data>
+  <data name="Driver_ViGEmMissing" xml:space="preserve"><value>Nicht installiert – ohne ihn funktioniert die Xbox-/DualShock-4-Emulation nicht.</value></data>
+  <data name="Driver_HidHideMissing" xml:space="preserve"><value>Nicht installiert – die Emulation läuft, aber manche Spiele sehen evtl. zwei Controller.</value></data>
+  <data name="Driver_Install" xml:space="preserve"><value>Installieren</value></data>
+  <data name="Driver_Download" xml:space="preserve"><value>Downloadseite</value></data>
+  <data name="Driver_CheckAgain" xml:space="preserve"><value>Erneut prüfen</value></data>
+  <data name="Driver_Hint" xml:space="preserve"><value>„Installieren“ nutzt winget und fragt nach Admin-Rechten. Falls Windows einen Neustart verlangt, neu starten und dann „Erneut prüfen“ klicken.</value></data>
+  <data name="Banner_ViGEmMissing" xml:space="preserve"><value>Die Xbox-/DualShock-4-Emulation braucht den kostenlosen ViGEmBus-Treiber, der nicht installiert ist. Alles andere in PadTuner funktioniert auch ohne.</value></data>
+  <data name="Banner_InstallViGEm" xml:space="preserve"><value>ViGEmBus installieren</value></data>
+  <data name="Banner_Dismiss" xml:space="preserve"><value>Hinweis bis zum nächsten Start ausblenden</value></data>
+  <data name="Heading_Support" xml:space="preserve"><value>SUPPORT</value></data>
+  <data name="Support_Intro" xml:space="preserve"><value>Ein Problem gefunden? Diagnose kopieren und in deine Meldung einfügen. Sie enthält PadTuner- und Windows-Version, Controller-Modell und Verbindung, Treiberversionen und die wichtigsten Einstellungen – nichts Persönliches (keine Seriennummer, Bluetooth-Adresse oder Benutzername).</value></data>
+  <data name="Support_Copy" xml:space="preserve"><value>Diagnose kopieren</value></data>
+  <data name="Support_Report" xml:space="preserve"><value>Problem auf GitHub melden</value></data>
+  <data name="Support_Copied" xml:space="preserve"><value>In die Zwischenablage kopiert.</value></data>
+  <data name="Support_CopyFailed" xml:space="preserve"><value>Kein Zugriff auf die Zwischenablage – bitte den Text unten von Hand kopieren.</value></data>
+  <data name="Tab_Buttons" xml:space="preserve"><value>Tasten</value></data>
+  <data name="Heading_ButtonMapping" xml:space="preserve"><value>TASTEN</value></data>
+  <data name="Heading_StickMapping" xml:space="preserve"><value>STICKS</value></data>
+  <data name="Heading_QuickSetup" xml:space="preserve"><value>SCHNELL EINRICHTEN</value></data>
+  <data name="Mapping_LeftStick" xml:space="preserve"><value>Linker Stick</value></data>
+  <data name="Mapping_RightStick" xml:space="preserve"><value>Rechter Stick</value></data>
+  <data name="Mapping_StickSpeed" xml:space="preserve"><value>Mausgeschwindigkeit</value></data>
+  <data name="Mapping_StickHint" xml:space="preserve"><value>Ein Stick, der als Maus oder Tasten arbeitet, bewegt den Stick des virtuellen Controllers nicht mehr. Die Mausgeschwindigkeit gilt für Sticks im Maus-Modus.</value></data>
+  <data name="Mapping_MicMute" xml:space="preserve"><value>Mic-Taste schaltet das Mikrofon stumm</value></data>
+  <data name="Mapping_ResetAll" xml:space="preserve"><value>Alle Tasten und Sticks zurücksetzen</value></data>
+  <data name="Mapping_MicHint" xml:space="preserve"><value>Stummschalten schaltet das Windows-Standardmikrofon für alle Apps aus oder ein, wie der Stumm-Schalter in den Soundeinstellungen. Die Mic-LED am Controller leuchtet, solange das Mikrofon stumm ist.</value></data>
+  <data name="Mapping_Hint" xml:space="preserve"><value>„Andere Taste“ und „Aus“ ändern, was der virtuelle Controller (Tab Emulation) sieht – das wirkt also nur bei aktiver Emulation. Tasten, Maus und Spezialaktionen funktionieren immer. Ohne Emulation sieht ein Spiel, das den Controller direkt liest, zusätzlich die Original-Taste. Die Belegung wird im aktiven Profil gespeichert.</value></data>
+  <data name="Mapping_PressKey" xml:space="preserve"><value>Taste drücken …</value></data>
+  <data name="Mapping_ChooseKey" xml:space="preserve"><value>Klicken, dann Taste drücken</value></data>
+  <data name="ActionKind_Default" xml:space="preserve"><value>Normal</value></data>
+  <data name="ActionKind_Disabled" xml:space="preserve"><value>Aus</value></data>
+  <data name="ActionKind_Button" xml:space="preserve"><value>Andere Taste</value></data>
+  <data name="ActionKind_Key" xml:space="preserve"><value>Tastatur-Taste</value></data>
+  <data name="ActionKind_Mouse" xml:space="preserve"><value>Maus</value></data>
+  <data name="ActionKind_Special" xml:space="preserve"><value>Spezial</value></data>
+  <data name="MouseAction_LeftClick" xml:space="preserve"><value>Linksklick</value></data>
+  <data name="MouseAction_RightClick" xml:space="preserve"><value>Rechtsklick</value></data>
+  <data name="MouseAction_MiddleClick" xml:space="preserve"><value>Mittelklick</value></data>
+  <data name="MouseAction_WheelUp" xml:space="preserve"><value>Nach oben scrollen</value></data>
+  <data name="MouseAction_WheelDown" xml:space="preserve"><value>Nach unten scrollen</value></data>
+  <data name="SpecialAction_ToggleMicMute" xml:space="preserve"><value>Mikrofon stumm / an</value></data>
+  <data name="SpecialAction_NextProfile" xml:space="preserve"><value>Nächstes Profil</value></data>
+  <data name="SpecialAction_TurnOffController" xml:space="preserve"><value>Controller ausschalten</value></data>
+  <data name="StickMode_Default" xml:space="preserve"><value>Normal</value></data>
+  <data name="StickMode_Mouse" xml:space="preserve"><value>Maus</value></data>
+  <data name="StickMode_Wasd" xml:space="preserve"><value>W A S D-Tasten</value></data>
+  <data name="StickMode_ArrowKeys" xml:space="preserve"><value>Pfeiltasten</value></data>
+  <data name="Buttons_Cross" xml:space="preserve"><value>Kreuz ✕</value></data>
+  <data name="Buttons_Circle" xml:space="preserve"><value>Kreis ○</value></data>
+  <data name="Buttons_Square" xml:space="preserve"><value>Quadrat □</value></data>
+  <data name="Buttons_Triangle" xml:space="preserve"><value>Dreieck △</value></data>
+  <data name="Buttons_L1" xml:space="preserve"><value>L1</value></data>
+  <data name="Buttons_R1" xml:space="preserve"><value>R1</value></data>
+  <data name="Buttons_L2" xml:space="preserve"><value>L2</value></data>
+  <data name="Buttons_R2" xml:space="preserve"><value>R2</value></data>
+  <data name="Buttons_L3" xml:space="preserve"><value>L3 (linker Stick)</value></data>
+  <data name="Buttons_R3" xml:space="preserve"><value>R3 (rechter Stick)</value></data>
+  <data name="Buttons_DPadUp" xml:space="preserve"><value>Steuerkreuz oben</value></data>
+  <data name="Buttons_DPadDown" xml:space="preserve"><value>Steuerkreuz unten</value></data>
+  <data name="Buttons_DPadLeft" xml:space="preserve"><value>Steuerkreuz links</value></data>
+  <data name="Buttons_DPadRight" xml:space="preserve"><value>Steuerkreuz rechts</value></data>
+  <data name="Buttons_Options" xml:space="preserve"><value>Options</value></data>
+  <data name="Buttons_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Buttons_PS" xml:space="preserve"><value>PS-Taste</value></data>
+  <data name="Buttons_TouchpadClick" xml:space="preserve"><value>Touchpad-Klick</value></data>
+  <data name="Buttons_Mute" xml:space="preserve"><value>Mic-Taste</value></data>
+  <data name="IdleTimeout_Never" xml:space="preserve"><value>Nie</value></data>
+  <data name="IdleTimeout_Minutes5" xml:space="preserve"><value>5 Minuten</value></data>
+  <data name="IdleTimeout_Minutes10" xml:space="preserve"><value>10 Minuten</value></data>
+  <data name="IdleTimeout_Minutes15" xml:space="preserve"><value>15 Minuten</value></data>
+  <data name="IdleTimeout_Minutes30" xml:space="preserve"><value>30 Minuten</value></data>
+  <data name="IdleTimeout_Minutes60" xml:space="preserve"><value>1 Stunde</value></data>
+  <data name="Heading_Updates" xml:space="preserve"><value>UPDATES</value></data>
+  <data name="Update_CheckAtStartup" xml:space="preserve"><value>Beim Start nach neuen Versionen suchen</value></data>
+  <data name="Update_CheckNow" xml:space="preserve"><value>Jetzt prüfen</value></data>
+  <data name="Update_Checking" xml:space="preserve"><value>Wird geprüft …</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>PadTuner {0} ist verfügbar (du hast {1}).</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Du hast die neueste Version ({0}).</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>GitHub ist nicht erreichbar. Prüfe die Internetverbindung und versuch es noch einmal.</value></data>
+  <data name="Update_Download" xml:space="preserve"><value>Herunterladen</value></data>
+  <data name="Update_Skip" xml:space="preserve"><value>Diese Version überspringen</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Beim nächsten Start erinnern</value></data>
+  <data name="Battery_Warn" xml:space="preserve"><value>Bei niedrigem Akku warnen</value></data>
+  <data name="Battery_Level" xml:space="preserve"><value>Warnen ab</value></data>
+  <data name="Battery_Blink" xml:space="preserve"><value>Zusätzlich die Lightbar rot blinken lassen</value></data>
+  <data name="Battery_Low" xml:space="preserve"><value>Controller-Akku niedrig: {0} %. Zeit zum Laden.</value></data>
+  <data name="Power_Idle" xml:space="preserve"><value>Ausschalten, wenn unbenutzt seit</value></data>
+  <data name="Power_TurnOff" xml:space="preserve"><value>Controller jetzt ausschalten</value></data>
+  <data name="Power_Hint" xml:space="preserve"><value>Ausschalten geht nur über Bluetooth (per USB wird der Controller über das Kabel versorgt). Als Benutzung zählen nur echte Eingaben: Tasten, bewegte Sticks, Trigger, Berührungen und Drehen des Controllers.</value></data>
+  <data name="Power_UsbOnly" xml:space="preserve"><value>Nur über Bluetooth möglich.</value></data>
+  <data name="Power_TurnedOff" xml:space="preserve"><value>Controller ausgeschaltet.</value></data>
+  <data name="Power_Failed" xml:space="preserve"><value>Windows hat das Trennen der Bluetooth-Verbindung nicht erlaubt.</value></data>
+  <data name="Profiles_Export" xml:space="preserve"><value>Aktives exportieren …</value></data>
+  <data name="Profiles_Import" xml:space="preserve"><value>Importieren …</value></data>
+  <data name="Profiles_FileType" xml:space="preserve"><value>PadTuner-Profil</value></data>
+  <data name="Profiles_Exported" xml:space="preserve"><value>Profil „{0}“ als {1} gespeichert. Diese Datei kannst du teilen.</value></data>
+  <data name="Profiles_ExportFailed" xml:space="preserve"><value>Die Datei konnte nicht gespeichert werden: {0}</value></data>
+  <data name="Profiles_Imported" xml:space="preserve"><value>Profil „{0}“ importiert und aktiv. Schau im Tab Tasten nach, ob es deine Tastenbelegung ändert.</value></data>
+  <data name="Profiles_ImportGamesMoved" xml:space="preserve"><value>Diese Spiele sind jetzt damit verknüpft: {0}.</value></data>
+  <data name="Profiles_ImportFailed" xml:space="preserve"><value>Diese Datei ist kein PadTuner-Profil.</value></data>
+  <data name="Profiles_ImportedName" xml:space="preserve"><value>Importiert</value></data>
+  <data name="Crash_Message" xml:space="preserve"><value>PadTuner ist auf einen unerwarteten Fehler gestoßen und muss beendet werden. Der Controller wird freigegeben.
+
+Die Details stehen in {0}. Du kannst sie über Einstellungen → Support → Diagnose kopieren an einen Fehlerbericht anhängen.</value></data>
+  <data name="TriggerMode_Slope" xml:space="preserve"><value>Verlauf (steigend oder fallend)</value></data>
+  <data name="TriggerMode_Bow" xml:space="preserve"><value>Bogen (Spannung, dann Zurückschnellen)</value></data>
+  <data name="TriggerMode_Galloping" xml:space="preserve"><value>Galopp (Doppelschlag)</value></data>
+  <data name="TriggerMode_Machine" xml:space="preserve"><value>Maschine (zwei Stärken)</value></data>
+  <data name="TriggerPreset_Rising" xml:space="preserve"><value>Steigender Widerstand</value></data>
+  <data name="TriggerPreset_Gallop" xml:space="preserve"><value>Galoppierendes Pferd</value></data>
+  <data name="Trigger_EndStrength" xml:space="preserve"><value>Endstärke</value></data>
+  <data name="Trigger_SnapForce" xml:space="preserve"><value>Rückschnellen</value></data>
+  <data name="Trigger_StrengthB" xml:space="preserve"><value>Stärke 2</value></data>
+  <data name="Trigger_Period" xml:space="preserve"><value>Intervall (0,1 s)</value></data>
+  <data name="Trigger_Hint" xml:space="preserve"><value>Positionen: 0 = Trigger losgelassen, 9 = ganz durchgedrückt. Das Ende liegt immer hinter dem Start. Waffe: Start 2–7. Bogen: Start 0–7, Ende bis 8. Galopp: Frequenz = Schläge pro Sekunde.</value></data>
+  <data name="LightbarEffect_Static" xml:space="preserve"><value>Feste Farbe</value></data>
+  <data name="LightbarEffect_Breathing" xml:space="preserve"><value>Atmen</value></data>
+  <data name="LightbarEffect_Rainbow" xml:space="preserve"><value>Regenbogen</value></data>
+  <data name="LightbarEffect_Battery" xml:space="preserve"><value>Akkustand (grün → rot)</value></data>
+  <data name="Lightbar_Effect" xml:space="preserve"><value>Effekt</value></data>
+  <data name="Lightbar_Speed" xml:space="preserve"><value>Tempo</value></data>
+  <data name="Lightbar_EffectHint" xml:space="preserve"><value>Atmen nutzt die Farbe oben. Regenbogen und Akkustand nutzen deren Helligkeit. Der Akkustand atmet, während der Controller lädt.</value></data>
+  <data name="Steam_Title" xml:space="preserve"><value>Steam läuft</value></data>
+  <data name="Steam_Hint" xml:space="preserve"><value>Wenn Tasten in Steam-Spielen doppelt auslösen oder sich der Controller seltsam verhält, liest Steam Input ihn mit. Schalte „Unterstützung für PlayStation-Controller“ in Steam → Einstellungen → Controller aus – oder nur für ein Spiel: Rechtsklick → Eigenschaften → Controller → „Steam Input deaktivieren“.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Jetzt aktualisieren</value></data>
+  <data name="Update_WhatsNew" xml:space="preserve"><value>Was ist neu</value></data>
+  <data name="Update_Confirm" xml:space="preserve"><value>PadTuner lädt Version {0} von GitHub herunter (etwa {1} MB), prüft sie und startet neu. Deine Einstellungen und Profile bleiben erhalten.
+
+Ist die Emulation an, wird der virtuelle Controller kurz getrennt.
+
+Jetzt aktualisieren?</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>PadTuner {0} wird heruntergeladen …</value></data>
+  <data name="Update_Restarting" xml:space="preserve"><value>Geprüft – Neustart …</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Das Update konnte nicht installiert werden ({0}). PadTuner läuft wie bisher weiter; du kannst die neue Version von Hand herunterladen.</value></data>
+  <data name="Rename_StillRunning" xml:space="preserve"><value>PadPilot läuft noch. Es heißt jetzt PadTuner, und nur eins von beiden kann den Controller benutzen.
+
+Bitte PadPilot schließen (Rechtsklick auf das Symbol im Infobereich → Beenden) und dann auf OK klicken.</value></data>
+  <data name="Rename_Done" xml:space="preserve"><value>PadPilot heißt jetzt PadTuner. Deine Einstellungen und Profile wurden übernommen.</value></data>
+  <data name="Update_Done" xml:space="preserve"><value>PadTuner wurde auf {0} aktualisiert.</value></data>
+  <data name="Update_NoWriteAccess" xml:space="preserve"><value>Automatisch installieren geht hier nicht, weil PadTuner nicht in seinen eigenen Ordner schreiben darf – bitte herunterladen.</value></data>
+  <data name="Update_Hint" xml:space="preserve"><value>PadTuner fragt bei GitHub (github.com/Alimoe58) nach dem neuesten Release; es werden keine Daten über dich oder deinen PC gesendet. Eine neue Version wird nur heruntergeladen, wenn du auf „Jetzt aktualisieren“ klickst. Sie wird mit der Prüfsumme verglichen, die GitHub veröffentlicht, bevor sie diese ersetzt.</value></data>
+  <data name="Tab_Overview" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="Tab_Lightbar" xml:space="preserve"><value>Lightbar</value></data>
+  <data name="Tab_Triggers" xml:space="preserve"><value>Trigger</value></data>
+  <data name="Tab_Profiles" xml:space="preserve"><value>Profile</value></data>
+  <data name="Overview_Emulation" xml:space="preserve"><value>Emulation</value></data>
+  <data name="Overview_GyroMouse" xml:space="preserve"><value>Gyro-Maus</value></data>
+  <data name="Overview_TouchpadMouse" xml:space="preserve"><value>Touchpad-Maus</value></data>
+  <data name="Overview_On" xml:space="preserve"><value>Als Maus nutzen</value></data>
+  <data name="Overview_Lightbar" xml:space="preserve"><value>Lightbar</value></data>
+  <data name="Overview_Triggers" xml:space="preserve"><value>Trigger</value></data>
+  <data name="Overview_Disconnected" xml:space="preserve"><value>Verbinde deinen Controller</value></data>
+  <data name="Overview_DisconnectedHint" xml:space="preserve"><value>Steck ihn per USB-Kabel an oder kopple ihn in den Bluetooth-Einstellungen von Windows (DualSense: PS und Create halten, bis das Licht blinkt). PadTuner findet ihn von selbst.</value></data>
+  <data name="Lightbar_ShowAdvanced" xml:space="preserve"><value>Genaue Werte zeigen (RGB, Hex)</value></data>
+  <data name="Trigger_Preset" xml:space="preserve"><value>VORLAGEN</value></data>
+  <data name="Trigger_Graph" xml:space="preserve"><value>WIDERSTAND ÜBER DEN WEG</value></data>
+  <data name="Trigger_Released" xml:space="preserve"><value>losgelassen</value></data>
+  <data name="Trigger_Pressed" xml:space="preserve"><value>ganz gedrückt</value></data>
+  <data name="Heading_Advanced" xml:space="preserve"><value>ERWEITERT</value></data>
+  <data name="Emu_Hint" xml:space="preserve"><value>Sticks und Trigger laufen durch deine Deadzones. Lightbar, LEDs und adaptive Trigger bleiben aktiv, während Spiele den virtuellen Controller nutzen.</value></data>
+  <data name="Mods_OverridesActive" xml:space="preserve"><value>Eine Mod steuert gerade Teile der Ausgabe (Lightbar, Trigger …). Deine eigenen Lightbar- und Trigger-Einstellungen gelten wieder nach „Zurücksetzen“.</value></data>
+  <!-- Short names on the live view. "_Xbox" and so on: names for that kind of controller, see Loc.Controller -->
+  <data name="Key_Cross" xml:space="preserve"><value>✕</value></data>
+  <data name="Key_Circle" xml:space="preserve"><value>○</value></data>
+  <data name="Key_Square" xml:space="preserve"><value>□</value></data>
+  <data name="Key_Triangle" xml:space="preserve"><value>△</value></data>
+  <data name="Key_L1" xml:space="preserve"><value>L1</value></data>
+  <data name="Key_R1" xml:space="preserve"><value>R1</value></data>
+  <data name="Key_L2" xml:space="preserve"><value>L2</value></data>
+  <data name="Key_R2" xml:space="preserve"><value>R2</value></data>
+  <data name="Key_L3" xml:space="preserve"><value>L3</value></data>
+  <data name="Key_R3" xml:space="preserve"><value>R3</value></data>
+  <data name="Key_Options" xml:space="preserve"><value>Options</value></data>
+  <data name="Key_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Key_PS" xml:space="preserve"><value>PS</value></data>
+  <data name="Key_TouchpadClick" xml:space="preserve"><value>Touchpad</value></data>
+  <data name="Key_Mute" xml:space="preserve"><value>Mikro</value></data>
+  <data name="Key_Create_DualShock" xml:space="preserve"><value>Share</value></data>
+  <data name="Buttons_Create_DualShock" xml:space="preserve"><value>Share</value></data>
+  <data name="Key_Cross_Xbox" xml:space="preserve"><value>A</value></data>
+  <data name="Buttons_Cross_Xbox" xml:space="preserve"><value>A</value></data>
+  <data name="Key_Circle_Xbox" xml:space="preserve"><value>B</value></data>
+  <data name="Buttons_Circle_Xbox" xml:space="preserve"><value>B</value></data>
+  <data name="Key_Square_Xbox" xml:space="preserve"><value>X</value></data>
+  <data name="Buttons_Square_Xbox" xml:space="preserve"><value>X</value></data>
+  <data name="Key_Triangle_Xbox" xml:space="preserve"><value>Y</value></data>
+  <data name="Buttons_Triangle_Xbox" xml:space="preserve"><value>Y</value></data>
+  <data name="Key_L1_Xbox" xml:space="preserve"><value>LB</value></data>
+  <data name="Buttons_L1_Xbox" xml:space="preserve"><value>LB</value></data>
+  <data name="Key_R1_Xbox" xml:space="preserve"><value>RB</value></data>
+  <data name="Buttons_R1_Xbox" xml:space="preserve"><value>RB</value></data>
+  <data name="Key_L2_Xbox" xml:space="preserve"><value>LT</value></data>
+  <data name="Buttons_L2_Xbox" xml:space="preserve"><value>LT</value></data>
+  <data name="Key_R2_Xbox" xml:space="preserve"><value>RT</value></data>
+  <data name="Buttons_R2_Xbox" xml:space="preserve"><value>RT</value></data>
+  <data name="Key_L3_Xbox" xml:space="preserve"><value>LS</value></data>
+  <data name="Buttons_L3_Xbox" xml:space="preserve"><value>LS (linker Stick)</value></data>
+  <data name="Key_R3_Xbox" xml:space="preserve"><value>RS</value></data>
+  <data name="Buttons_R3_Xbox" xml:space="preserve"><value>RS (rechter Stick)</value></data>
+  <data name="Key_Options_Xbox" xml:space="preserve"><value>Menu</value></data>
+  <data name="Buttons_Options_Xbox" xml:space="preserve"><value>Menu / Start</value></data>
+  <data name="Key_Create_Xbox" xml:space="preserve"><value>View</value></data>
+  <data name="Buttons_Create_Xbox" xml:space="preserve"><value>View / Back</value></data>
+  <data name="Key_PS_Xbox" xml:space="preserve"><value>Xbox</value></data>
+  <data name="Buttons_PS_Xbox" xml:space="preserve"><value>Xbox-Taste</value></data>
+  <data name="Key_Mute_Xbox" xml:space="preserve"><value>Share</value></data>
+  <data name="Buttons_Mute_Xbox" xml:space="preserve"><value>Share-Taste</value></data>
+  <data name="GyroActivation_HoldL1_Xbox" xml:space="preserve"><value>Solange LB gehalten wird</value></data>
+  <data name="GyroActivation_HoldR1_Xbox" xml:space="preserve"><value>Solange RB gehalten wird</value></data>
+  <data name="GyroActivation_HoldL2_Xbox" xml:space="preserve"><value>Solange LT gehalten wird</value></data>
+  <data name="Key_Cross_Nintendo" xml:space="preserve"><value>B</value></data>
+  <data name="Buttons_Cross_Nintendo" xml:space="preserve"><value>B</value></data>
+  <data name="Key_Circle_Nintendo" xml:space="preserve"><value>A</value></data>
+  <data name="Buttons_Circle_Nintendo" xml:space="preserve"><value>A</value></data>
+  <data name="Key_Square_Nintendo" xml:space="preserve"><value>Y</value></data>
+  <data name="Buttons_Square_Nintendo" xml:space="preserve"><value>Y</value></data>
+  <data name="Key_Triangle_Nintendo" xml:space="preserve"><value>X</value></data>
+  <data name="Buttons_Triangle_Nintendo" xml:space="preserve"><value>X</value></data>
+  <data name="Key_L1_Nintendo" xml:space="preserve"><value>L</value></data>
+  <data name="Buttons_L1_Nintendo" xml:space="preserve"><value>L</value></data>
+  <data name="Key_R1_Nintendo" xml:space="preserve"><value>R</value></data>
+  <data name="Buttons_R1_Nintendo" xml:space="preserve"><value>R</value></data>
+  <data name="Key_L2_Nintendo" xml:space="preserve"><value>ZL</value></data>
+  <data name="Buttons_L2_Nintendo" xml:space="preserve"><value>ZL</value></data>
+  <data name="Key_R2_Nintendo" xml:space="preserve"><value>ZR</value></data>
+  <data name="Buttons_R2_Nintendo" xml:space="preserve"><value>ZR</value></data>
+  <data name="Key_L3_Nintendo" xml:space="preserve"><value>LS</value></data>
+  <data name="Buttons_L3_Nintendo" xml:space="preserve"><value>LS (linker Stick)</value></data>
+  <data name="Key_R3_Nintendo" xml:space="preserve"><value>RS</value></data>
+  <data name="Buttons_R3_Nintendo" xml:space="preserve"><value>RS (rechter Stick)</value></data>
+  <data name="Key_Options_Nintendo" xml:space="preserve"><value>+</value></data>
+  <data name="Buttons_Options_Nintendo" xml:space="preserve"><value>+ (Plus)</value></data>
+  <data name="Key_Create_Nintendo" xml:space="preserve"><value>−</value></data>
+  <data name="Buttons_Create_Nintendo" xml:space="preserve"><value>− (Minus)</value></data>
+  <data name="Key_PS_Nintendo" xml:space="preserve"><value>Home</value></data>
+  <data name="Buttons_PS_Nintendo" xml:space="preserve"><value>Home-Taste</value></data>
+  <data name="Key_Mute_Nintendo" xml:space="preserve"><value>Capture</value></data>
+  <data name="Buttons_Mute_Nintendo" xml:space="preserve"><value>Capture-Taste</value></data>
+  <data name="GyroActivation_HoldL1_Nintendo" xml:space="preserve"><value>Solange L gehalten wird</value></data>
+  <data name="GyroActivation_HoldR1_Nintendo" xml:space="preserve"><value>Solange R gehalten wird</value></data>
+  <data name="GyroActivation_HoldL2_Nintendo" xml:space="preserve"><value>Solange ZL gehalten wird</value></data>
+  <data name="Key_Cross_Steam" xml:space="preserve"><value>A</value></data>
+  <data name="Buttons_Cross_Steam" xml:space="preserve"><value>A</value></data>
+  <data name="Key_Circle_Steam" xml:space="preserve"><value>B</value></data>
+  <data name="Buttons_Circle_Steam" xml:space="preserve"><value>B</value></data>
+  <data name="Key_Square_Steam" xml:space="preserve"><value>X</value></data>
+  <data name="Buttons_Square_Steam" xml:space="preserve"><value>X</value></data>
+  <data name="Key_Triangle_Steam" xml:space="preserve"><value>Y</value></data>
+  <data name="Buttons_Triangle_Steam" xml:space="preserve"><value>Y</value></data>
+  <data name="Key_Options_Steam" xml:space="preserve"><value>Menu</value></data>
+  <data name="Buttons_Options_Steam" xml:space="preserve"><value>Menu</value></data>
+  <data name="Key_Create_Steam" xml:space="preserve"><value>View</value></data>
+  <data name="Buttons_Create_Steam" xml:space="preserve"><value>View</value></data>
+  <data name="Key_PS_Steam" xml:space="preserve"><value>Steam</value></data>
+  <data name="Buttons_PS_Steam" xml:space="preserve"><value>Steam-Taste</value></data>
+  <data name="Key_Mute_Steam" xml:space="preserve"><value>Schnellzugriff</value></data>
+  <data name="Buttons_Mute_Steam" xml:space="preserve"><value>Schnellzugriff-Taste</value></data>
+  <data name="Tab_Rumble" xml:space="preserve"><value>Rumble</value></data>
+  <data name="Power_NotSupported" xml:space="preserve"><value>PadTuner kann diesen Controller nicht ausschalten.</value></data>
+</root>

@@ -1,22 +1,22 @@
-# Writes the three winget manifest files for a published PadPilot release.
+# Writes the three winget manifest files for a published PadTuner release.
 # The checksum is taken from the local release exe, which must be the same file as on GitHub.
 #
-#   powershell -File packaging\winget\make-manifest.ps1 -Version 1.3.0
+#   powershell -File packaging\winget\make-manifest.ps1 -Version 2.0.0
 #
-# Result: packaging\winget\manifests\a\Alimoe58\PadPilot\<version>\ - the same folder layout as in
+# Result: packaging\winget\manifests\a\Alimoe58\PadTuner\<version>\ - the same folder layout as in
 # github.com/microsoft/winget-pkgs. Check it with:  winget validate --manifest <that folder>
 param(
     [Parameter(Mandatory = $true)][string]$Version,
-    [string]$Exe = (Join-Path $PSScriptRoot "..\..\publish\PadPilot.exe"),
+    [string]$Exe = (Join-Path $PSScriptRoot "..\..\publish\PadTuner.exe"),
     [string]$ReleaseDate = (Get-Date -Format "yyyy-MM-dd")
 )
 $ErrorActionPreference = "Stop"
 
-$id = "Alimoe58.PadPilot"
+$id = "Alimoe58.PadTuner"
 $schema = "1.28.0"
 $sha = (Get-FileHash $Exe -Algorithm SHA256).Hash
-$url = "https://github.com/Alimoe58/PadPilot/releases/download/v$Version/PadPilot.exe"
-$dir = Join-Path $PSScriptRoot "manifests\a\Alimoe58\PadPilot\$Version"
+$url = "https://github.com/Alimoe58/PadTuner/releases/download/v$Version/PadTuner.exe"
+$dir = Join-Path $PSScriptRoot "manifests\a\Alimoe58\PadTuner\$Version"
 New-Item -ItemType Directory -Force $dir | Out-Null
 
 $versionYaml = @"
@@ -34,7 +34,7 @@ PackageIdentifier: $id
 PackageVersion: $Version
 InstallerType: portable
 Commands:
-- padpilot
+- padtuner
 MinimumOSVersion: 10.0.17763.0
 ReleaseDate: $ReleaseDate
 Installers:
@@ -52,25 +52,27 @@ PackageVersion: $Version
 PackageLocale: en-US
 Publisher: Alimoe58
 PublisherUrl: https://github.com/Alimoe58
-PublisherSupportUrl: https://github.com/Alimoe58/PadPilot/issues
-PackageName: PadPilot
-PackageUrl: https://github.com/Alimoe58/PadPilot
+PublisherSupportUrl: https://github.com/Alimoe58/PadTuner/issues
+PackageName: PadTuner
+PackageUrl: https://github.com/Alimoe58/PadTuner
 License: MIT
-LicenseUrl: https://github.com/Alimoe58/PadPilot/blob/main/LICENSE
-ShortDescription: Free, open-source tool for the PlayStation 5 DualSense controller on Windows.
+LicenseUrl: https://github.com/Alimoe58/PadTuner/blob/main/LICENSE
+ShortDescription: Free, open-source tool for game controllers on Windows, formerly PadPilot.
 Description: |-
-  Adaptive triggers, lightbar effects, Xbox 360 / DualShock 4 emulation (with the ViGEmBus driver),
-  button mapping and controller-to-keyboard, touchpad and gyro as mouse, deadzones, profiles that
-  switch automatically per game, and a UDP interface for mods. English and German.
-Moniker: padpilot
+  Button mapping and controller-to-keyboard, deadzones, Xbox 360 / DualShock 4 emulation (with the
+  ViGEmBus driver), touchpad and gyro as mouse, profiles that switch automatically per game, several
+  controllers at once, and a UDP interface for mods. Adaptive triggers and lightbar effects on the
+  DualSense; other controllers are supported experimentally. English and German.
+Moniker: padtuner
 Tags:
 - dualsense
 - controller
 - gamepad
 - ps5
+- xbox
 - adaptive-triggers
 - vigem
-ReleaseNotesUrl: https://github.com/Alimoe58/PadPilot/releases/tag/v$Version
+ReleaseNotesUrl: https://github.com/Alimoe58/PadTuner/releases/tag/v$Version
 ManifestType: defaultLocale
 ManifestVersion: $schema
 "@

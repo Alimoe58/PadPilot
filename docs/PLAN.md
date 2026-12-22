@@ -1,17 +1,17 @@
-# PadPilot – Plan für Schritt 1 (Erkennung + Live-Anzeige)
+# PadTuner – Plan für Schritt 1 (Erkennung + Live-Anzeige)
 
 ## Projektstruktur
 
 ```
-PadPilot.sln
-src/PadPilot.Core/          Klassenbibliothek, kein UI
+PadTuner.sln
+src/PadTuner.Core/          Klassenbibliothek, kein UI
   ControllerState.cs        Zustand eines Frames (Tasten, Sticks, Trigger, Touch, Gyro, Akku)
   InputReportParser.cs      Rohbytes -> ControllerState (USB + Bluetooth)
   DualSenseDevice.cs        Gerät finden, öffnen, Lese-Thread, BT-Vollmodus
-src/PadPilot.App/           WPF-Oberfläche (.NET 8)
+src/PadTuner.App/           WPF-Oberfläche (.NET 8)
   MainViewModel.cs          Verbindung, Hotplug, UI-Aktualisierung mit ~60 Hz
   MainWindow.xaml           Live-Anzeige
-tests/PadPilot.Core.Tests/  xUnit-Tests für den Parser (ohne Controller lauffähig)
+tests/PadTuner.Core.Tests/  xUnit-Tests für den Parser (ohne Controller lauffähig)
 ```
 
 ## NuGet-Pakete

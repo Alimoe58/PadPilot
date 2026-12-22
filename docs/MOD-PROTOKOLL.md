@@ -1,14 +1,20 @@
-# PadPilot Mod-Protokoll (Version 1)
+# PadTuner Mod-Protokoll (Version 1)
 
-Spiele-Mods können über PadPilot die Lightbar, die LEDs, das Rumble und die adaptiven Trigger
-des DualSense steuern. PadPilot muss dafür laufen; die Einstellungen stehen im Tab **„Mods“**.
+Spiele-Mods können über PadTuner (bis Version 1.4: PadPilot) die Lightbar, die LEDs, das Rumble und die
+adaptiven Trigger des DualSense steuern. PadTuner muss dafür laufen; die Einstellungen stehen im Tab **„Mods“**.
+
+Sind mehrere Controller verbunden, gilt ein Befehl für alle. Was ein Controller nicht kann (z. B. adaptive
+Trigger an einem Xbox-Controller), ignoriert er.
 
 Es gibt zwei Wege:
 
 | Weg | Wann | Ziel |
 |---|---|---|
 | **UDP** | Standard, schnell (jede Sekunde viele Befehle möglich) | `127.0.0.1`, Port **6970** (einstellbar) |
-| **Textdatei** | Für Mods, die kein Netzwerk nutzen können | `%AppData%\PadPilot\mod-commands.json` (im Tab „Mods“ einschalten) |
+| **Textdatei** | Für Mods, die kein Netzwerk nutzen können | `%AppData%\PadTuner\mod-commands.json` (im Tab „Mods“ einschalten) |
+
+Wer die Textdatei schon in PadPilot eingeschaltet hatte, behält den alten Ort `%AppData%\PadPilot\mod-commands.json`.
+Der gültige Pfad steht immer im Tab „Mods“.
 
 Der Server nimmt nur Pakete von diesem PC an (localhost).
 
@@ -35,7 +41,7 @@ Groß-/Kleinschreibung der Feldnamen ist egal.
 | `micLed` | `"off"`, `"on"`, `"pulse"` |
 | `rumble` | `{ "left": 0–255, "right": 0–255 }` – links stark, rechts fein |
 | `leftTrigger`, `rightTrigger` | `"off"` oder ein Effekt-Objekt (siehe unten) |
-| `reset` | `true` = alle bisherigen Mod-Einstellungen verwerfen, PadPilots eigene Einstellungen gelten wieder |
+| `reset` | `true` = alle bisherigen Mod-Einstellungen verwerfen, PadTuners eigene Einstellungen gelten wieder |
 
 ### Trigger-Effekte
 
@@ -67,8 +73,11 @@ Tipp für Mods: beim Beenden des Spiels bzw. im Hauptmenü `{"reset": true}` sen
 Jedes Paket wird an den Absender beantwortet:
 
 ```json
-{"ok":true,"connected":true,"controller":"DualSense","connection":"bluetooth","battery":85,"charging":false,"emulation":"xbox360","modOverrides":true}
+{"ok":true,"connected":true,"controllers":1,"controller":"DualSense","connection":"bluetooth","battery":85,"charging":false,"emulation":"xbox360","modOverrides":true}
 ```
+
+`controllers` ist die Zahl der verbundenen Controller; `controller`, `connection`, `battery`, `charging`
+und `emulation` beschreiben den ersten davon.
 
 Bei einem Fehler: `{"ok":false,"error":"unknown trigger mode \"explode\" ..."}`.
 Ein leeres Objekt `{}` ändert nichts und fragt nur den Status ab.
@@ -100,4 +109,4 @@ byte[] msg = System.Text.Encoding.UTF8.GetBytes("""{ "leftTrigger": { "mode": "r
 udp.Send(msg, msg.Length, "127.0.0.1", 6970);
 ```
 
-**Textdatei:** denselben JSON-Text in `mod-commands.json` schreiben – PadPilot liest die Datei bei jeder Änderung neu.
+**Textdatei:** denselben JSON-Text in `mod-commands.json` schreiben – PadTuner liest die Datei bei jeder Änderung neu.

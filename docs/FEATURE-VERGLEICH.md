@@ -1,4 +1,4 @@
-# Feature-Vergleich: DualSenseX / DSX ↔ PadPilot
+# Feature-Vergleich: DualSenseX / DSX ↔ PadTuner
 
 Stand: 28.10.2026. Grundlage sind nur die öffentlichen Feature-Beschreibungen
 (dualsensex.com, GitHub-README von DualSenseX, Steam-Seite von DSX), nicht das Programm selbst.
@@ -7,7 +7,7 @@ Legende: ✅ vorhanden · 🗓️ im Fahrplan · ➕ Vorschlag für den Fahrplan
 
 ## Controller und Verbindung
 
-| Feature | DSX | PadPilot |
+| Feature | DSX | PadTuner |
 |---|---|---|
 | DualSense über USB und Bluetooth | ✅ | ✅ |
 | DualSense Edge | ✅ | ✅ erkannt, Zusatztasten (Fn, Rückseite) fehlen noch ➕ |
@@ -19,7 +19,7 @@ Legende: ✅ vorhanden · 🗓️ im Fahrplan · ➕ Vorschlag für den Fahrplan
 
 ## Emulation
 
-| Feature | DSX | PadPilot |
+| Feature | DSX | PadTuner |
 |---|---|---|
 | Xbox-360-Emulation (ViGEmBus) | ✅ | ✅ inkl. Deadzones und Rumble aus Spielen |
 | DualShock-4-Emulation (inkl. Touchpad/Gyro) | ✅ | ✅ Tasten, Sticks, Trigger, Rumble, Touchpad und Bewegungssensoren (Gyro-Zielen) |
@@ -29,7 +29,7 @@ Legende: ✅ vorhanden · 🗓️ im Fahrplan · ➕ Vorschlag für den Fahrplan
 
 ## Ausgaben
 
-| Feature | DSX | PadPilot |
+| Feature | DSX | PadTuner |
 |---|---|---|
 | Lightbar-Farbe | ✅ | ✅ |
 | Lichtszenen / Effekte (Atmen, Regenbogen, Akku-Farbe …) | ✅ (Steam) | ✅ Atmen, Regenbogen, Akkustand (atmet beim Laden) |
@@ -43,7 +43,7 @@ Legende: ✅ vorhanden · 🗓️ im Fahrplan · ➕ Vorschlag für den Fahrplan
 
 ## Eingabe-Zuordnung
 
-| Feature | DSX | PadPilot |
+| Feature | DSX | PadTuner |
 |---|---|---|
 | Touchpad als Maus | ✅ | ✅ Bewegen, Klicken (rechte Hälfte = Rechtsklick), Zwei-Finger-Scrollen, Antippen |
 | Gyro als Maus | ✅ | ✅ mit Aktivierungstaste und Kalibrierung |
@@ -53,7 +53,7 @@ Legende: ✅ vorhanden · 🗓️ im Fahrplan · ➕ Vorschlag für den Fahrplan
 
 ## Spiele-Anbindung
 
-| Feature | DSX | PadPilot |
+| Feature | DSX | PadTuner |
 |---|---|---|
 | UDP-Server für Mods (Trigger, LEDs) | ✅ | ✅ eigenes JSON-Protokoll (docs/MOD-PROTOKOLL.md), Status-Antwort; DSX-Format nicht kompatibel |
 | Textdatei-Methode für Mods | ✅ | ✅ |
@@ -61,7 +61,7 @@ Legende: ✅ vorhanden · 🗓️ im Fahrplan · ➕ Vorschlag für den Fahrplan
 
 ## Programm
 
-| Feature | DSX | PadPilot |
+| Feature | DSX | PadTuner |
 |---|---|---|
 | Profile speichern | ✅ | ✅ benannte Profile, Wechsel oben im Fenster und im Tray-Menü |
 | Profil pro Spiel automatisch | – | ✅ Spiel (.exe) mit Profil verknüpfen, Wechsel beim Spielstart, zurück beim Beenden |

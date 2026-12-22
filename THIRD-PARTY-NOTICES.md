@@ -1,6 +1,6 @@
 # Third-party notices
 
-PadPilot includes the following libraries. They are compiled into `PadPilot.exe`.
+PadTuner includes the following libraries. They are compiled into `PadTuner.exe`.
 
 | Library | Version | License | Project |
 |---|---|---|---|
@@ -16,19 +16,20 @@ The full license texts are available at the project links above and at
 
 ## Drivers (not included)
 
-PadPilot can use these drivers if they are installed on the PC. They are separate projects
-by their own authors and are not part of PadPilot:
+PadTuner can use these drivers if they are installed on the PC. They are separate projects
+by their own authors and are not part of PadTuner:
 
 - **ViGEmBus** – virtual Xbox 360 / DualShock 4 controllers. <https://github.com/nefarius/ViGEmBus>
 - **HidHide** – hides the real controller from games while emulation is running. <https://github.com/nefarius/HidHide>
 
 ## Protocol documentation
 
-The DualSense report layout used by PadPilot follows the publicly documented Linux kernel driver
+The DualSense report layout used by PadTuner follows the publicly documented Linux kernel driver
 `hid-playstation` and other open documentation. No code from other controller tools was copied.
 
 ## Trademarks
 
 "PlayStation", "DualSense" and "DualShock" are trademarks of Sony Interactive Entertainment Inc.
-"Xbox" is a trademark of Microsoft Corporation. PadPilot is an independent project and is not
-affiliated with, endorsed or sponsored by Sony or Microsoft.
+"Xbox" is a trademark of Microsoft Corporation. "Nintendo Switch" is a trademark of Nintendo.
+"Steam" is a trademark of Valve Corporation. "8BitDo" is a trademark of its owner. PadTuner is an
+independent project and is not affiliated with, endorsed or sponsored by any of these companies.
