@@ -82,7 +82,6 @@ public static class TriggerPresets
 public sealed class TriggerViewModel : ObservableObject
 {
     // Galloping: where in the 8-step cycle the two beats fall (fixed; frequency sets the speed).
-    private const int GallopFirstFoot = 2, GallopSecondFoot = 5;
 
     private TriggerMode _mode;
     private int _start = 2;
@@ -169,19 +168,6 @@ public sealed class TriggerViewModel : ObservableObject
         _ => "Trigger_EndStrength",
     });
 
-    public TriggerEffect ToEffect() => Mode switch
-    {
-        TriggerMode.Resistance => TriggerEffect.Resistance(Start, Strength),
-        TriggerMode.Section => TriggerEffect.Section(Start, End, Strength),
-        TriggerMode.Weapon => TriggerEffect.Weapon(Start, End, Strength),
-        TriggerMode.Vibration => TriggerEffect.Vibration(Start, Strength, Frequency),
-        TriggerMode.Slope => TriggerEffect.Slope(Start, End, Strength, Strength2),
-        TriggerMode.Bow => TriggerEffect.Bow(Start, End, Strength, Strength2),
-        TriggerMode.Galloping => TriggerEffect.Galloping(Start, End, GallopFirstFoot, GallopSecondFoot, Frequency),
-        TriggerMode.Machine => TriggerEffect.Machine(Start, End, Strength, Strength2, Frequency, Period),
-        _ => TriggerEffect.Off,
-    };
-
     public TriggerProfile ToProfile() => new()
     {
         Mode = Mode, Start = Start, End = End, Strength = Strength, Strength2 = Strength2, Frequency = Frequency, Period = Period,
@@ -248,8 +234,7 @@ public sealed class OutputViewModel : ObservableObject
         get => $"#{Red:X2}{Green:X2}{Blue:X2}";
         set
         {
-            string s = (value ?? "").Trim().TrimStart('#');
-            if (s.Length == 6 && int.TryParse(s, System.Globalization.NumberStyles.HexNumber, null, out int rgb))
+            if (OutputProfile.TryParseColor(value, out int rgb))
                 SetColor(Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
             else
                 OnPropertyChanged(nameof(Hex)); // put the valid value back into the text box
@@ -319,9 +304,7 @@ public sealed class OutputViewModel : ObservableObject
         MicLed = p.MicLed;
         LeftTrigger.Apply(p.LeftTrigger);
         RightTrigger.Apply(p.RightTrigger);
-        // Profiles from PadPilot 1.2 only have the battery switch.
-        LightbarEffect = p.LightbarEffect != LightbarEffect.Static ? p.LightbarEffect
-            : p.LightbarShowsBattery ? LightbarEffect.Battery : LightbarEffect.Static;
+        LightbarEffect = p.Effect();
         EffectSpeed = p.EffectSpeed;
     }
 
@@ -335,30 +318,6 @@ public sealed class OutputViewModel : ObservableObject
     {
         RumbleLeft = 0;
         RumbleRight = 0;
-    }
-
-    public OutputState ToState()
-    {
-        var leds = PlayerLeds.None;
-        if (Led1) leds |= PlayerLeds.Led1;
-        if (Led2) leds |= PlayerLeds.Led2;
-        if (Led3) leds |= PlayerLeds.Led3;
-        if (Led4) leds |= PlayerLeds.Led4;
-        if (Led5) leds |= PlayerLeds.Led5;
-
-        return new OutputState
-        {
-            LightbarRed = (byte)Red,
-            LightbarGreen = (byte)Green,
-            LightbarBlue = (byte)Blue,
-            PlayerLeds = leds,
-            PlayerLedBrightness = LedBrightness,
-            MicLed = MicLed,
-            RumbleLeft = (byte)RumbleLeft,
-            RumbleRight = (byte)RumbleRight,
-            LeftTrigger = LeftTrigger.ToEffect(),
-            RightTrigger = RightTrigger.ToEffect(),
-        };
     }
 
     private void SetColor(ref int field, int value, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)

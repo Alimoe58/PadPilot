@@ -44,6 +44,7 @@ public sealed unsafe class SdlController : IController
         _xinput = XInputPads.IsSlot(SDL_GetGamepadPath(pad) ?? "");
         VendorId = SDL_GetGamepadVendor(pad);
         ProductId = SDL_GetGamepadProduct(pad);
+        SerialNumber = SDL_GetGamepadSerial(pad) is { Length: > 0 } serial ? serial : null;
         Connection = SDL_GetGamepadConnectionState(pad) == SDL_JoystickConnectionState.SDL_JOYSTICK_CONNECTION_WIRELESS
             ? ConnectionType.Bluetooth
             : ConnectionType.Usb;
@@ -90,6 +91,7 @@ public sealed unsafe class SdlController : IController
     public int VendorId { get; }
     public int ProductId { get; }
     public string DevicePath { get; }
+    public string? SerialNumber { get; }
     public long ReportCount => Interlocked.Read(ref _reportCount);
     public bool MotionDisabled { get => _motionDisabled; set => _motionDisabled = value; }
 

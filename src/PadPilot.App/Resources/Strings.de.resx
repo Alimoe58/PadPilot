@@ -163,6 +163,9 @@
   <data name="Mods_Reset" xml:space="preserve"><value>Zurücksetzen</value></data>
   <data name="Mods_ProtocolIntro" xml:space="preserve"><value>Mods schicken ein JSON-Objekt als UDP-Paket an 127.0.0.1 und den Port links (oder schreiben es in die Textdatei). Jedes Feld ist optional – nur was gesendet wird, ändert sich:</value></data>
   <data name="Mods_ProtocolDetails" xml:space="preserve"><value>Trigger-Modi: off · resistance (start, strength) · section (start, end, strength) · weapon (start, end, strength) · vibration (start, strength, frequency). Positionen 0–9, Stärke 1–8. micLed: off/on/pulse. &quot;reset&quot;: true gibt die Kontrolle an PadPilot zurück. Ein leeres Objekt {} fragt nur den Status ab. Jedes Paket wird mit JSON beantwortet: Controller, Verbindung, Akku, Emulation. Ausführlich: docs/MOD-PROTOKOLL.md</value></data>
+  <data name="Label_Controller" xml:space="preserve"><value>Welcher Controller angezeigt und eingestellt wird. Der ausgewählte vibriert kurz.</value></data>
+  <data name="Profiles_Shared" xml:space="preserve"><value>Auch in Benutzung von {0}: Änderungen gelten dort ebenfalls. Um sie getrennt einzustellen, gib einem davon ein eigenes Profil.</value></data>
+  <data name="Battery_LowNamed" xml:space="preserve"><value>{0}: Akku niedrig, {1} %. Zeit zum Laden.</value></data>
   <data name="Label_Profile" xml:space="preserve"><value>Profil</value></data>
   <data name="Tray_Profiles" xml:space="preserve"><value>Profil</value></data>
   <data name="Heading_Profiles" xml:space="preserve"><value>PROFILE</value></data>
@@ -172,7 +175,7 @@
   <data name="Profiles_Rename" xml:space="preserve"><value>Aktives umbenennen</value></data>
   <data name="Profiles_Delete" xml:space="preserve"><value>Aktives löschen</value></data>
   <data name="Profiles_OpenFolder" xml:space="preserve"><value>Profil-Ordner öffnen</value></data>
-  <data name="Profiles_Hint" xml:space="preserve"><value>Ein Profil enthält Lightbar, LEDs, adaptive Trigger, Deadzones, Emulation und Maus-Einstellungen. Änderungen landen automatisch im aktiven Profil (beim Wechseln und beim Beenden). Nicht im Profil: Gyro-Kalibrierung, Sprache, Fenster- und Mod-Optionen. Schnell wechseln oben im Fenster oder im Tray-Menü.</value></data>
+  <data name="Profiles_Hint" xml:space="preserve"><value>Ein Profil enthält Lightbar, LEDs, adaptive Trigger, Deadzones, Emulation und Maus-Einstellungen. Änderungen landen automatisch im aktiven Profil (beim Wechseln und beim Beenden). Nicht im Profil: Gyro-Kalibrierung, Sprache, Fenster- und Mod-Optionen. Jeder Controller hat sein eigenes aktives Profil, das PadPilot sich merkt. Schnell wechseln oben im Fenster oder im Tray-Menü.</value></data>
   <data name="Profiles_NameMissing" xml:space="preserve"><value>Bitte zuerst einen Namen eingeben.</value></data>
   <data name="Profiles_NameTaken" xml:space="preserve"><value>Ein Profil „{0}“ gibt es schon.</value></data>
   <data name="Profiles_Created" xml:space="preserve"><value>Profil „{0}“ angelegt und aktiv.</value></data>
@@ -196,7 +199,7 @@
   <data name="Games_Moved" xml:space="preserve"><value>{0} war mit „{1}“ verknüpft und ist jetzt mit „{2}“ verknüpft (ein Spiel kann nur ein Profil haben).</value></data>
   <data name="Games_Removed" xml:space="preserve"><value>{0} entfernt.</value></data>
   <data name="Games_Running" xml:space="preserve"><value>{0} läuft – Profil „{1}“ ist aktiv.</value></data>
-  <data name="Games_Hint" xml:space="preserve"><value>Starte das Spiel, wähle es dann in der Liste aus und verknüpfe es mit dem aktiven Profil (oder wähle seine .exe aus). Kommt das Spiel in den Vordergrund, wechselt PadPilot zu dessen Profil; wenn du das Spiel schließt, kommt das vorherige Profil zurück. Beim Alt-Tab bleibt das Spielprofil aktiv, damit dem Spiel der virtuelle Controller nicht mitten im Spiel weggenommen wird. Wählst du ein Profil von Hand, pausiert das, bis das Spiel geschlossen ist.</value></data>
+  <data name="Games_Hint" xml:space="preserve"><value>Starte das Spiel, wähle es dann in der Liste aus und verknüpfe es mit dem aktiven Profil (oder wähle seine .exe aus). Kommt das Spiel in den Vordergrund, wechselt PadPilot bei allen verbundenen Controllern zu dessen Profil; wenn du das Spiel schließt, kommen ihre vorherigen Profile zurück. Beim Alt-Tab bleibt das Spielprofil aktiv, damit dem Spiel der virtuelle Controller nicht mitten im Spiel weggenommen wird. Wählst du ein Profil von Hand, pausiert das, bis das Spiel geschlossen ist.</value></data>
   <data name="Set_StartWithWindows" xml:space="preserve"><value>Mit Windows starten (minimiert im Infobereich)</value></data>
   <data name="Heading_Language" xml:space="preserve"><value>SPRACHE</value></data>
   <data name="Label_Language" xml:space="preserve"><value>Sprache</value></data>

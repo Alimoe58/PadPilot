@@ -6,22 +6,36 @@ using PadPilot.Core.Games;
 
 namespace PadPilot.App;
 
+/// <summary>What the profiles work with: the connected controllers and the pages that edit a profile.</summary>
+public interface IProfileHost
+{
+    /// <summary>The controllers in use; without one, the session that stands in for it.</summary>
+    IReadOnlyList<ControllerSession> Sessions { get; }
+
+    /// <summary>The one whose profile is shown and edited.</summary>
+    ControllerSession Selected { get; }
+
+    /// <summary>The settings on the pages as a profile (without linked games).</summary>
+    Profile Capture();
+
+    /// <summary>Fills the pages from a profile.</summary>
+    void Show(Profile profile);
+}
+
 /// <summary>
-/// Named profiles. All changes in the UI belong to the active profile and are written to it
-/// when switching profiles and when PadPilot closes. Profiles can be linked to games and are
-/// then switched automatically while the game runs.
+/// Named profiles. Every controller uses one; several can share it. The pages edit the profile of the
+/// selected controller ("active"). Changes reach all controllers with that profile right away and are written
+/// to its file when switching profiles or controllers and when PadPilot closes. Profiles can be linked
+/// to games; all controllers then switch while the game runs.
 /// </summary>
 public sealed class ProfilesViewModel : ObservableObject
 {
     public const string DefaultName = "Standard";
 
-    private readonly Func<Profile> _capture;
-    private readonly Action<Profile> _apply;
+    private readonly IProfileHost _host;
     private readonly AppSettings _settings;
-    private readonly GameSwitcher _switcher = new();
     private readonly DispatcherTimer _gameTimer;
     private Dictionary<string, string> _links = new(StringComparer.OrdinalIgnoreCase);
-    private string _active;
     private string _newName = "";
     private string _message = "";
     private string _gameMessage = "";
@@ -32,22 +46,27 @@ public sealed class ProfilesViewModel : ObservableObject
     /// <summary>Raised when the list or the active profile changed (e.g. to update the tray menu).</summary>
     public event Action? ProfilesChanged;
 
-    public ProfilesViewModel(Func<Profile> capture, Action<Profile> apply, AppSettings settings)
+    /// <summary>A profile got another name (old, new), so everything that remembers it can follow.</summary>
+    public event Action<string, string>? Renamed;
+
+    /// <summary>A controller now uses another profile; true if the user chose it, false if a game did.</summary>
+    public event Action<ControllerSession, bool>? Assigned;
+
+    public ProfilesViewModel(IProfileHost host, AppSettings settings)
     {
-        _capture = capture;
-        _apply = apply;
+        _host = host;
         _settings = settings;
 
         // First start with profiles: the current settings become the "Standard" profile.
         if (ProfileStore.Names().Count == 0)
-            ProfileStore.Save(DefaultName, _capture());
+            ProfileStore.Save(DefaultName, host.Capture());
 
         Names = new ObservableCollection<string>(ProfileStore.Names());
-        _active = settings.ActiveProfile is string saved && Names.Contains(saved) ? saved : Names[0];
-        if (ProfileStore.Load(_active) is Profile profile)
-            Load(profile);
+        string active = settings.ActiveProfile is string saved && Names.Contains(saved) ? saved : Names[0];
+        host.Selected.ProfileName = active;
+        host.Selected.Use(ProfileStore.Load(active) ?? host.Capture());
+        ShowSelected();
         RebuildLinks();
-        RememberActive();
 
         _gameTimer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => CheckGames(), Dispatcher.CurrentDispatcher);
         _gameTimer.Start();
@@ -60,9 +79,20 @@ public sealed class ProfilesViewModel : ObservableObject
 
     public string Active
     {
-        get => _active;
+        get => _host.Selected.ProfileName;
         set => Switch(value);
     }
+
+    /// <summary>Tells when other controllers use the active profile too, since changes then apply to them as well.</summary>
+    public string SharedText
+    {
+        get
+        {
+            var others = _host.Sessions.Where(s => s != _host.Selected && s.ProfileName == Active).Select(s => s.Label).ToList();
+            return others.Count == 0 ? "" : Loc.Format("Profiles_Shared", string.Join(", ", others));
+        }
+    }
+    public bool IsShared => SharedText != "";
 
     public string NewName { get => _newName; set => Set(ref _newName, value); }
     public string Message { get => _message; private set => Set(ref _message, value); }
@@ -88,19 +118,86 @@ public sealed class ProfilesViewModel : ObservableObject
     public IReadOnlyList<RunningApp> RunningApps { get => _runningApps; private set => Set(ref _runningApps, value); }
     public RunningApp? SelectedApp { get => _selectedApp; set => Set(ref _selectedApp, value); }
 
-    /// <summary>Switch chosen by the user (window or tray menu).</summary>
-    public void Switch(string? name)
+    /// <summary>Switch chosen by the user for the selected controller (window or tray menu).</summary>
+    public void Switch(string? name) => Switch(_host.Selected, name);
+
+    /// <summary>Switch chosen by the user for one controller, e.g. with one of its buttons.</summary>
+    public void Switch(ControllerSession session, string? name)
     {
-        if (name == null || name == _active || !ProfileStore.Exists(name))
+        if (name == null || name == session.ProfileName || !Names.Contains(name))
             return;
-        _switcher.UserSwitched();
-        if (SwitchTo(name))
+        session.Games.UserSwitched();
+        if (SwitchTo(session, name) && session == _host.Selected)
             Message = "";
         UpdateGameStatus();
     }
 
+    /// <summary>The profile after the one a controller uses now, starting over at the end of the list.</summary>
+    public void SwitchToNext(ControllerSession session) =>
+        Switch(session, Names[(Names.IndexOf(session.ProfileName) + 1) % Names.Count]);
+
+    /// <summary>Passes the settings on the pages on to every controller with the active profile.</summary>
+    public void Push()
+    {
+        var profile = Current();
+        foreach (var session in _host.Sessions.Append(_host.Selected).Distinct().ToList())
+            if (session.ProfileName == Active)
+                session.Use(profile);
+    }
+
     /// <summary>Writes the current settings into the active profile.</summary>
-    public void SaveActive() => ProfileStore.Save(_active, _capture() with { Games = Games.ToArray() });
+    public void SaveActive()
+    {
+        Push();
+        ProfileStore.Save(Active, _host.Selected.Profile);
+    }
+
+    /// <summary>Gives a controller that just connected its profile. Unknown names get the active one.</summary>
+    public void Start(ControllerSession session, string? name)
+    {
+        name = name != null && Names.Contains(name) ? name : _host.Selected.HomeProfile;
+        session.ProfileName = name;
+        session.Use(Latest(name) ?? Current());
+    }
+
+    /// <summary>Fills the pages with the profile of the controller that was just selected.</summary>
+    public void ShowSelected()
+    {
+        var profile = _host.Selected.Profile;
+        GameMessage = "";
+        Message = "";
+        Games.Clear();
+        foreach (string game in profile.Games)
+            Games.Add(game);
+        _host.Show(profile);
+        UpdateGameStatus();
+        ActiveChanged();
+    }
+
+    /// <summary>Controllers came or went.</summary>
+    public void SessionsChanged()
+    {
+        OnPropertyChanged(nameof(SharedText));
+        OnPropertyChanged(nameof(IsShared));
+    }
+
+    private Profile Current() => _host.Capture() with { Games = Games.ToArray() };
+
+    /// <summary>A profile with changes that aren't in its file yet.</summary>
+    private Profile? Latest(string name) =>
+        name == Active ? Current()
+        : _host.Sessions.FirstOrDefault(s => s.ProfileName == name)?.Profile ?? ProfileStore.Load(name);
+
+    private void Assign(ControllerSession session, string name, Profile profile, bool byUser = true)
+    {
+        session.ProfileName = name;
+        session.Use(profile);
+        if (session == _host.Selected)
+            ShowSelected();
+        else
+            SessionsChanged();
+        Assigned?.Invoke(session, byUser);
+    }
 
     /// <summary>Saves the current settings as a new profile and switches to it. Linked games stay with the old profile.</summary>
     public void CreateNew()
@@ -108,13 +205,13 @@ public sealed class ProfilesViewModel : ObservableObject
         if (CheckNewName() is not string name)
             return;
         SaveActive();
-        ProfileStore.Save(name, _capture());
+        var profile = _host.Capture();
+        ProfileStore.Save(name, profile);
         Names.Add(name);
-        _active = name;
-        Games.Clear();
+        _host.Selected.Games.UserSwitched();
+        Assign(_host.Selected, name, profile);
         NewName = "";
         Message = Loc.Format("Profiles_Created", name);
-        RememberActive();
     }
 
     public void RenameActive()
@@ -122,14 +219,14 @@ public sealed class ProfilesViewModel : ObservableObject
         if (CheckNewName() is not string name)
             return;
         SaveActive();
-        ProfileStore.Rename(_active, name);
-        Names[Names.IndexOf(_active)] = name;
-        _switcher.ProfileRenamed(_active, name);
-        _active = name;
+        string old = Active;
+        ProfileStore.Rename(old, name);
+        Names[Names.IndexOf(old)] = name;
+        Renamed?.Invoke(old, name);
         NewName = "";
         Message = Loc.Format("Profiles_Renamed", name);
         RebuildLinks();
-        RememberActive();
+        ActiveChanged();
     }
 
     public void DeleteActive()
@@ -139,15 +236,19 @@ public sealed class ProfilesViewModel : ObservableObject
             Message = Loc.Get("Profiles_LastOne");
             return;
         }
-        string deleted = _active;
+        string deleted = Active;
+        string next = Names.First(n => n != deleted);
+        var profile = Latest(next) ?? _host.Capture();
         ProfileStore.Delete(deleted);
-        Names.Remove(deleted);
-        _active = Names[0];
-        if (ProfileStore.Load(_active) is Profile profile)
-            Load(profile);
+        foreach (var session in _host.Sessions.Where(s => s.ProfileName == deleted).ToList())
+        {
+            session.Games.UserSwitched();
+            Assign(session, next, profile);
+        }
+        Names.Remove(deleted); // last: the list in the header must not lose its selected entry
+        ActiveChanged();
         Message = Loc.Format("Profiles_Deleted", deleted);
         RebuildLinks();
-        RememberActive();
     }
 
     public void RefreshRunningApps() => RunningApps = PadPilot.Core.Games.RunningApps.WithWindows();
@@ -166,15 +267,15 @@ public sealed class ProfilesViewModel : ObservableObject
         }
         if (Games.Contains(exe, StringComparer.OrdinalIgnoreCase))
         {
-            GameMessage = Loc.Format("Games_AlreadyLinked", exe, _active);
+            GameMessage = Loc.Format("Games_AlreadyLinked", exe, Active);
             return;
         }
 
-        GameMessage = Loc.Format("Games_Linked", exe, _active);
+        GameMessage = Loc.Format("Games_Linked", exe, Active);
         if (_links.TryGetValue(exe, out string? other))
         {
             RemoveGameFrom(other, exe);
-            GameMessage = Loc.Format("Games_Moved", exe, other, _active);
+            GameMessage = Loc.Format("Games_Moved", exe, other, Active);
         }
 
         Games.Add(exe);
@@ -193,15 +294,15 @@ public sealed class ProfilesViewModel : ObservableObject
     }
 
     /// <summary>Suggested file name when exporting the active profile.</summary>
-    public string ExportFileName => _active + ".json";
+    public string ExportFileName => Active + ".json";
 
     /// <summary>Saves the active profile (with its linked games) to a file to share.</summary>
     public void Export(string path)
     {
         try
         {
-            ProfileStore.Export(path, _capture() with { Games = Games.ToArray() });
-            Message = Loc.Format("Profiles_Exported", _active, Path.GetFileName(path));
+            ProfileStore.Export(path, Current());
+            Message = Loc.Format("Profiles_Exported", Active, Path.GetFileName(path));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -230,29 +331,28 @@ public sealed class ProfilesViewModel : ObservableObject
 
         ProfileStore.Save(name, profile);
         Names.Add(name);
-        _switcher.UserSwitched();
-        _active = name;
-        Load(profile);
+        _host.Selected.Games.UserSwitched();
+        Assign(_host.Selected, name, profile);
         RebuildLinks();
         Message = Loc.Format("Profiles_Imported", name)
                   + (moved.Count > 0 ? " " + Loc.Format("Profiles_ImportGamesMoved", string.Join(", ", moved)) : "");
-        RememberActive();
     }
 
     private void RemoveGameFrom(string profileName, string exe)
     {
-        if (profileName == _active)
+        if (profileName == Active)
         {
             if (Games.FirstOrDefault(g => g.Equals(exe, StringComparison.OrdinalIgnoreCase)) is string linked)
                 Games.Remove(linked);
             SaveActive();
         }
-        else if (ProfileStore.Load(profileName) is Profile other)
+        else if (Latest(profileName) is Profile other)
         {
-            ProfileStore.Save(profileName, other with
-            {
-                Games = other.Games.Where(g => !g.Equals(exe, StringComparison.OrdinalIgnoreCase)).ToArray(),
-            });
+            other = other with { Games = other.Games.Where(g => !g.Equals(exe, StringComparison.OrdinalIgnoreCase)).ToArray() };
+            ProfileStore.Save(profileName, other);
+            foreach (var session in _host.Sessions)
+                if (session.ProfileName == profileName)
+                    session.Use(other);
         }
     }
 
@@ -262,29 +362,22 @@ public sealed class ProfilesViewModel : ObservableObject
         Process.Start(new ProcessStartInfo(ProfileStore.Folder) { UseShellExecute = true });
     }
 
-    private bool SwitchTo(string name)
+    private bool SwitchTo(ControllerSession session, string name, bool byUser = true)
     {
         SaveActive();
-        if (ProfileStore.Load(name) is not Profile profile)
+        if (Latest(name) is not Profile profile)
         {
             Message = Loc.Format("Profiles_LoadFailed", name);
             OnPropertyChanged(nameof(Active));
             return false;
         }
-        _active = name;
-        Load(profile);
-        RememberActive();
+        Assign(session, name, profile, byUser);
         return true;
     }
 
-    private void Load(Profile profile)
-    {
-        _apply(profile);
-        GameMessage = "";
-        Games.Clear();
-        foreach (string game in profile.Games)
-            Games.Add(game);
-    }
+    /// <summary>How running games are found; only replaced in tests.</summary>
+    public Func<string?> ForegroundExe { get; set; } = PadPilot.Core.Games.RunningApps.ForegroundExe;
+    public Func<string, bool> IsRunning { get; set; } = PadPilot.Core.Games.RunningApps.IsRunning;
 
     private void CheckGames()
     {
@@ -293,19 +386,20 @@ public sealed class ProfilesViewModel : ObservableObject
             GameStatus = "";
             return;
         }
-        string? target = _switcher.Update(PadPilot.Core.Games.RunningApps.ForegroundExe(), _active, _links,
-            PadPilot.Core.Games.RunningApps.IsRunning);
-        if (target != null && Names.Contains(target))
-            SwitchTo(target);
+        string? foreground = ForegroundExe();
+        foreach (var session in _host.Sessions.ToList())
+        {
+            string? target = session.Games.Update(foreground, session.ProfileName, _links, IsRunning);
+            if (target != null && Names.Contains(target))
+                SwitchTo(session, target, byUser: false);
+        }
         UpdateGameStatus();
     }
 
     private void UpdateGameStatus()
     {
-        GameStatus = !_settings.AutoSwitchProfiles ? ""
-            : _switcher.CurrentGame is string game ? Loc.Format("Games_Running", game, _active)
-            : "";
-        string? active = _settings.AutoSwitchProfiles ? _switcher.CurrentGame : null;
+        string? active = _settings.AutoSwitchProfiles ? _host.Selected.Games.CurrentGame : null;
+        GameStatus = active != null ? Loc.Format("Games_Running", active, Active) : "";
         if (active != ActiveGame)
         {
             ActiveGame = active;
@@ -324,7 +418,7 @@ public sealed class ProfilesViewModel : ObservableObject
         var links = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (string name in Names)
         {
-            var games = name == _active ? Games.ToArray() : ProfileStore.Load(name)?.Games ?? [];
+            var games = name == Active ? Games.ToArray() : ProfileStore.Load(name)?.Games ?? [];
             foreach (string game in games)
                 links[game] = name;
         }
@@ -347,14 +441,10 @@ public sealed class ProfilesViewModel : ObservableObject
         return name;
     }
 
-    private void RememberActive()
+    private void ActiveChanged()
     {
-        if (_settings.ActiveProfile != _active)
-        {
-            _settings.ActiveProfile = _active;
-            _settings.Save();
-        }
         OnPropertyChanged(nameof(Active));
+        SessionsChanged();
         ProfilesChanged?.Invoke();
     }
 }

@@ -5,19 +5,22 @@ namespace PadPilot.App;
 /// <summary>The "Emulation" tab: virtual controller mode, status, game rumble and hiding the real controller (HidHide).</summary>
 public sealed class EmulationViewModel : ObservableObject
 {
-    private readonly EmulationService _service;
-    private readonly AppSettings _settings;
+    private EmulationService? _service;
+    private EmulationMode _mode;
+    private bool _rumblePassthrough;
+    private bool _hideController;
     private string _statusText = "";
     private EmulationStatus _status;
     private double _gameRumbleLarge;
     private double _gameRumbleSmall;
 
-    public EmulationViewModel(EmulationService service, AppSettings settings)
+    public EmulationViewModel(AppSettings settings)
     {
-        _service = service;
-        _settings = settings;
-        if (service.Mode != EmulationMode.Off)
-            _lastMode = service.Mode;
+        _mode = settings.EmulationMode;
+        _rumblePassthrough = settings.RumblePassthrough;
+        _hideController = settings.HideControllerWithHidHide;
+        if (_mode != EmulationMode.Off)
+            _lastMode = _mode;
         CheckDrivers();
         Loc.Instance.PropertyChanged += (_, _) =>
         {
@@ -34,6 +37,26 @@ public sealed class EmulationViewModel : ObservableObject
             System.Windows.Threading.DispatcherPriority.Background, (_, _) => RefreshSteam(),
             System.Windows.Threading.Dispatcher.CurrentDispatcher);
         _steamTimer.Start();
+    }
+
+    /// <summary>Raised when the user changed something that belongs to the profile.</summary>
+    public event Action? Changed;
+
+    /// <summary>Raised when a missing driver may be there now, so every controller should try again.</summary>
+    public event Action? DriversChecked;
+
+    /// <summary>Shows the state of one controller's emulation from now on.</summary>
+    public void Show(EmulationService service)
+    {
+        _service = service;
+        UpdateStatus();
+    }
+
+    public void SaveTo(AppSettings settings)
+    {
+        settings.EmulationMode = Mode;
+        settings.RumblePassthrough = RumblePassthrough;
+        settings.HideControllerWithHidHide = HideController;
     }
 
     private readonly System.Windows.Threading.DispatcherTimer _steamTimer;
@@ -60,30 +83,31 @@ public sealed class EmulationViewModel : ObservableObject
 
     public EmulationMode Mode
     {
-        get => _service.Mode;
+        get => _mode;
         set
         {
-            if (value == _service.Mode && _status != EmulationStatus.Error)
+            if (value == _mode)
+            {
+                if (_status == EmulationStatus.Error)
+                    _service?.Retry();
                 return;
+            }
             if (value != EmulationMode.Off)
                 _lastMode = value;
-            _service.Mode = value;
-            _settings.EmulationMode = value;
-            _settings.Save();
+            _mode = value;
             OnPropertyChanged(nameof(Mode));
             OnPropertyChanged(nameof(IsOn));
-            UpdateStatus();
+            Changed?.Invoke();
         }
     }
 
     public bool RumblePassthrough
     {
-        get => _settings.RumblePassthrough;
+        get => _rumblePassthrough;
         set
         {
-            _settings.RumblePassthrough = value;
-            _settings.Save();
-            OnPropertyChanged(nameof(RumblePassthrough));
+            if (Set(ref _rumblePassthrough, value))
+                Changed?.Invoke();
         }
     }
 
@@ -128,8 +152,8 @@ public sealed class EmulationViewModel : ObservableObject
         _hidHide = DriverCheck.HidHide();
         OnPropertyChanged(string.Empty); // refresh every binding
         // A driver installed while PadPilot runs: let the emulation try again.
-        if (_vigem.Installed && _service.Status == EmulationStatus.DriverMissing)
-            _service.Retry();
+        if (_vigem.Installed)
+            DriversChecked?.Invoke();
     }
 
     public void DismissBanner()
@@ -146,18 +170,13 @@ public sealed class EmulationViewModel : ObservableObject
     private string _hidHideStatusText = "";
     private bool _hidHideHidden;
 
-    /// <summary>Raised when the user switches hiding on or off.</summary>
-    public event Action? HideControllerChanged;
-
     public bool HideController
     {
-        get => _settings.HideControllerWithHidHide;
+        get => _hideController;
         set
         {
-            _settings.HideControllerWithHidHide = value;
-            _settings.Save();
-            OnPropertyChanged(nameof(HideController));
-            HideControllerChanged?.Invoke();
+            if (Set(ref _hideController, value))
+                Changed?.Invoke();
         }
     }
 
@@ -182,9 +201,9 @@ public sealed class EmulationViewModel : ObservableObject
     /// <summary>Called on the UI thread when the service reports a change.</summary>
     public void UpdateStatus()
     {
-        Status = _service.Status;
+        Status = _service?.Status ?? EmulationStatus.Off;
         StatusText = Status == EmulationStatus.Error
-            ? Loc.Format("EmulationStatus_Error", _service.ErrorMessage ?? "")
+            ? Loc.Format("EmulationStatus_Error", _service?.ErrorMessage ?? "")
             : Loc.Get($"EmulationStatus_{Status}");
         OnPropertyChanged(nameof(IsActive));
         OnPropertyChanged(nameof(HasProblem));

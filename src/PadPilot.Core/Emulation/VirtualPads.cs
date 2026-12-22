@@ -12,7 +12,7 @@ public enum EmulationMode
     DualShock4,
 }
 
-/// <summary>A virtual controller (via the ViGEmBus driver) that games see instead of the DualSense.</summary>
+/// <summary>A virtual controller (via the ViGEmBus driver) that games see instead of the real one.</summary>
 public interface IVirtualPad : IDisposable
 {
     void Submit(ProcessedInput input);
@@ -23,6 +23,8 @@ public interface IVirtualPad : IDisposable
 
 public sealed class Xbox360Pad : IVirtualPad
 {
+    private static readonly List<Xbox360Pad> Connected = [];
+
     private readonly IXbox360Controller _pad;
 
     public event Action<byte, byte>? RumbleRequested;
@@ -32,7 +34,11 @@ public sealed class Xbox360Pad : IVirtualPad
         _pad = client.CreateXbox360Controller();
         _pad.AutoSubmitReport = false;
         _pad.FeedbackReceived += (_, e) => RumbleRequested?.Invoke(e.LargeMotor, e.SmallMotor);
-        _pad.Connect();
+        lock (Connected)
+        {
+            _pad.Connect();
+            Connected.Add(this);
+        }
 
         // A freshly connected pad reports a random state until it receives a report that differs
         // from the previous one; an all-zero report (sticks inside the deadzone) doesn't count.
@@ -41,6 +47,29 @@ public sealed class Xbox360Pad : IVirtualPad
         _pad.SubmitReport();
         _pad.SetSliderValue(Xbox360Slider.LeftTrigger, 0);
         _pad.SubmitReport();
+    }
+
+    /// <summary>XInput slots (0–3) of all virtual Xbox controllers PadPilot has made, to tell them from real ones.</summary>
+    /// <param name="unknown">True while Windows hasn't given one of them a slot yet.</param>
+    public static HashSet<int> OwnSlots(out bool unknown)
+    {
+        unknown = false;
+        var slots = new HashSet<int>();
+        lock (Connected)
+        {
+            foreach (var pad in Connected)
+            {
+                try
+                {
+                    slots.Add(pad._pad.UserIndex);
+                }
+                catch (Exception ex) when (ex.GetType().Namespace == typeof(Nefarius.ViGEm.Client.Exceptions.VigemTargetNotPluggedInException).Namespace)
+                {
+                    unknown = true;
+                }
+            }
+        }
+        return slots;
     }
 
     public void Submit(ProcessedInput input)
@@ -73,7 +102,14 @@ public sealed class Xbox360Pad : IVirtualPad
         _pad.SubmitReport();
     }
 
-    public void Dispose() => _pad.Disconnect();
+    public void Dispose()
+    {
+        lock (Connected)
+        {
+            Connected.Remove(this);
+            _pad.Disconnect();
+        }
+    }
 }
 
 public sealed class DualShock4Pad : IVirtualPad

@@ -15,6 +15,9 @@ public sealed class GameSwitcher
     /// <summary>The game that currently decides the profile, or null.</summary>
     public string? CurrentGame => _game;
 
+    /// <summary>The profile that comes back when that game closes, or null.</summary>
+    public string? ReturnTo => _returnTo;
+
     /// <summary>Called about once per second.</summary>
     /// <param name="foregroundExe">File name of the program in the foreground (e.g. "game.exe"), or null.</param>
     /// <param name="activeProfile">Profile in use right now.</param>

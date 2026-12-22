@@ -52,6 +52,12 @@ public interface IController : IDisposable
     /// <summary>Windows device path; identifies the controller while it is connected and lets HidHide hide it.</summary>
     string DevicePath { get; }
 
+    /// <summary>
+    /// Identifies this very controller, also over another connection or after a restart; null if it doesn't tell.
+    /// Personal: only for the local settings file, never for bug reports.
+    /// </summary>
+    string? SerialNumber { get; }
+
     /// <summary>Number of input reports received so far.</summary>
     long ReportCount { get; }
 

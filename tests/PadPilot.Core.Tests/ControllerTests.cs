@@ -21,6 +21,7 @@ public class ControllerTests
         public int VendorId => 0x1234;
         public int ProductId => 0x5678;
         public string DevicePath => path;
+        public string? SerialNumber => null;
         public long ReportCount { get; private set; }
         public bool MotionDisabled { get; set; }
         public event Action<ControllerState>? StateReceived;
@@ -46,14 +47,15 @@ public class ControllerTests
 
         public bool Send(OutputState state) => true;
         public bool TurnOff() => false;
-        public void Dispose() { }
+        public bool IsClosed { get; private set; }
+        public void Dispose() => IsClosed = true;
     }
 
     private sealed class FakeSource(params IController[] controllers) : IControllerSource
     {
         public List<IController> Plugged { get; } = [.. controllers];
         public event Action? Changed;
-        public IController? OpenFirst() => Plugged.FirstOrDefault();
+        public IReadOnlyList<IController> OpenNew(IReadOnlyCollection<IController> open) => [.. Plugged.Except(open)];
         public bool IsPresent(IController controller) => Plugged.Contains(controller);
         public void RaiseChanged() => Changed?.Invoke();
     }
@@ -116,23 +118,48 @@ public class ControllerTests
     }
 
     [Fact]
-    public void FinderAsksTheSourcesInOrder()
+    public void FinderOpensAllControllersOnceAndInOrder()
     {
-        FakeController special = new("special"), general = new("general");
+        FakeController special = new("special"), general = new("general"), late = new("late");
         var first = new FakeSource(special);
         var second = new FakeSource(general);
         var finder = new ControllerFinder(first, second);
 
-        Assert.Same(special, finder.OpenFirst());
-        first.Plugged.Clear();
-        Assert.False(finder.IsPresent(special));
+        Assert.Equal([special, general], finder.OpenNew());
+        Assert.Empty(finder.OpenNew());
+        first.Plugged.Add(late);
+        Assert.Equal([late], finder.OpenNew());
 
-        Assert.Same(general, finder.OpenFirst());
+        first.Plugged.Remove(special);
+        Assert.False(finder.IsPresent(special));
         Assert.True(finder.IsPresent(general));
-        Assert.False(finder.IsPresent(special));
+        finder.Close(special);
+        Assert.True(special.IsClosed);
 
-        second.Plugged.Clear();
-        Assert.Null(finder.OpenFirst());
+        // Closed but still plugged in: opened again. Everything left is closed at the end.
+        finder.Close(general);
+        Assert.False(finder.IsPresent(general));
+        Assert.Equal([general], finder.OpenNew());
+        finder.Dispose();
+        Assert.True(late.IsClosed);
+    }
+
+    [Fact]
+    public void EveryControllerHasItsOwnMappingAndLetsGoOfItsOwnKeys()
+    {
+        var output = new Recorder();
+        FakeController one = new("one"), two = new("two");
+        MappingSettings Key(int key) => new() { Buttons = new() { [Buttons.Cross] = new ButtonAction { Kind = ActionKind.Key, Key = key } } };
+        using var first = new MappingService(output, output) { Settings = Key(0x20) };
+        using var second = new MappingService(output, output) { Settings = Key(0x41) };
+        first.Attach(one);
+        second.Attach(two);
+
+        one.Report(new ControllerState { Buttons = Buttons.Cross });
+        two.Report(new ControllerState { Buttons = Buttons.Cross });
+        first.Detach();
+        Assert.Equal(["+20", "+41", "-20"], output.Events);
+        Assert.True(two.HasListeners);
     }
 
     [Fact]

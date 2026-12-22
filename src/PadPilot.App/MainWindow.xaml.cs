@@ -24,10 +24,10 @@ public partial class MainWindow : Window
         _tray.ExitRequested += Exit;
         _viewModel.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(MainViewModel.Status) or nameof(MainViewModel.Battery))
-                UpdateTrayToolTip();
+            if (e.PropertyName == nameof(MainViewModel.TrayText))
+                _tray.SetToolTip(_viewModel.TrayText);
         };
-        UpdateTrayToolTip();
+        _tray.SetToolTip(_viewModel.TrayText);
         // The page that is open may not exist for the controller that was just connected.
         _viewModel.PropertyChanged += (_, e) =>
         {
@@ -38,7 +38,7 @@ public partial class MainWindow : Window
                         Pages.SelectedItem = OverviewTab;
                 });
         };
-        _viewModel.LowBattery += percent => _tray.ShowWarning(Loc.Format("Battery_Low", percent));
+        _viewModel.LowBattery += _tray.ShowWarning;
         _viewModel.Profiles.ProfilesChanged += UpdateTrayProfiles;
         UpdateTrayProfiles();
 
@@ -99,11 +99,6 @@ public partial class MainWindow : Window
 
     private void UpdateUiVisible() =>
         _viewModel.IsUiVisible = IsVisible && WindowState != WindowState.Minimized;
-
-    private void UpdateTrayToolTip() =>
-        _tray.SetToolTip(_viewModel.Battery is "–" or ""
-            ? $"PadPilot · {_viewModel.Status}"
-            : $"PadPilot · {_viewModel.Status} · {_viewModel.Battery}");
 
     private void UpdateTrayProfiles() =>
         _tray.SetProfiles(_viewModel.Profiles.Names, _viewModel.Profiles.Active, name => _viewModel.Profiles.Switch(name));

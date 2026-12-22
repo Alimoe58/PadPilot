@@ -45,6 +45,9 @@ public sealed class DualSenseDevice : IController
     public Buttons AvailableButtons => ~Buttons.None;
     public bool IsExperimental => false;
     public string DevicePath => _device.DevicePath;
+
+    /// <summary>The Bluetooth address, which is the same over USB.</summary>
+    public string? SerialNumber { get; }
     public int VendorId => _device.VendorID;
     public int ProductId => _device.ProductID;
     public long ReportCount => Interlocked.Read(ref _reportCount);
@@ -69,6 +72,7 @@ public sealed class DualSenseDevice : IController
 
         if (Connection == ConnectionType.Bluetooth)
             EnableBluetoothFullReports();
+        SerialNumber = ReadBluetoothAddress()?.ToString("X12");
 
         _readThread = new Thread(ReadLoop) { IsBackground = true, Name = "DualSense input" };
         _readThread.Start();
@@ -78,16 +82,9 @@ public sealed class DualSenseDevice : IController
         DeviceList.Local.GetHidDevices(SonyVendorId)
             .Where(d => d.ProductID is DualSenseProductId or DualSenseEdgeProductId);
 
-    /// <summary>Opens the first DualSense that can be opened, or returns null.</summary>
-    public static DualSenseDevice? OpenFirst()
-    {
-        foreach (var device in FindAll())
-        {
-            if (device.TryOpen(out HidStream stream))
-                return new DualSenseDevice(device, stream);
-        }
-        return null;
-    }
+    /// <summary>Opens a controller from <see cref="FindAll"/>; null if Windows doesn't allow it.</summary>
+    public static DualSenseDevice? TryOpen(HidDevice device) =>
+        device.TryOpen(out HidStream stream) ? new DualSenseDevice(device, stream) : null;
 
     public bool TryGetLatest(out ControllerState? state, out byte[] raw)
     {

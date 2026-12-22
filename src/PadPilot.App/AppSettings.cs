@@ -5,11 +5,20 @@ using PadPilot.Core;
 
 namespace PadPilot.App;
 
+/// <summary>What PadPilot remembers about one controller.</summary>
+public sealed class KnownController
+{
+    /// <summary>Name of the profile it gets when it connects.</summary>
+    public string? Profile { get; set; }
+
+    /// <summary>Resting value of its gyro, from the calibration.</summary>
+    public Vector3S GyroBias { get; set; }
+}
+
 /// <summary>Small per-user settings file in %AppData%\PadPilot\settings.json.</summary>
 public sealed class AppSettings
 {
-    private static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PadPilot", "settings.json");
+    private static string FilePath => Path.Combine(AppFolder.Path, "settings.json");
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -26,8 +35,11 @@ public sealed class AppSettings
     public bool CloseToTray { get; set; }
     public bool StartMinimized { get; set; }
 
-    /// <summary>Name of the profile in use (see ProfileStore).</summary>
+    /// <summary>Name of the profile last used (see ProfileStore); new controllers start with it.</summary>
     public string? ActiveProfile { get; set; }
+
+    /// <summary>Controllers by serial number, or by model for those that don't tell theirs.</summary>
+    public Dictionary<string, KnownController> Controllers { get; set; } = [];
 
     /// <summary>Switch to a game's profile while it runs (see Profile.Games).</summary>
     public bool AutoSwitchProfiles { get; set; } = true;
@@ -54,6 +66,10 @@ public sealed class AppSettings
     public bool HideControllerWithHidHide { get; set; } = true;
 
     // What PadPilot changed in HidHide, so a crash can be undone on the next start.
+    public List<string> HidHideHiddenInstances { get; set; } = [];
+
+    /// <summary>Only read: PadPilot up to 1.4 could hide one controller.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? HidHideHiddenInstance { get; set; }
     public bool HidHideCloakSetByUs { get; set; }
 
@@ -87,12 +103,26 @@ public sealed class AppSettings
         }
     }
 
+    /// <summary>Reads a settings file's text, also of older versions.</summary>
+    public static AppSettings Parse(string json)
+    {
+        var settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
+        settings.Controllers ??= [];
+        settings.HidHideHiddenInstances ??= [];
+        if (settings.HidHideHiddenInstance is string old)
+        {
+            settings.HidHideHiddenInstances.Add(old);
+            settings.HidHideHiddenInstance = null;
+        }
+        return settings;
+    }
+
     private static AppSettings Load()
     {
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), JsonOptions) ?? new AppSettings();
+                return Parse(File.ReadAllText(FilePath));
         }
         catch (Exception ex) when (ex is IOException or JsonException)
         {

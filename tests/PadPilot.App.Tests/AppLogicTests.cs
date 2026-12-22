@@ -45,22 +45,21 @@ public class AppLogicTests
     [Fact]
     public void MappingRowsOnlyStoreRealChanges()
     {
-        var service = new MappingService(new NoKeyboard(), new NoMouse());
-        var vm = new MappingViewModel(service);
+        var vm = new MappingViewModel();
         var cross = vm.Rows.First(r => r.Button == Buttons.Cross);
         var circle = vm.Rows.First(r => r.Button == Buttons.Circle);
 
         cross.Kind = ActionKind.Key;               // no key chosen yet → nothing stored
         circle.Kind = ActionKind.Button;           // still points at itself → nothing stored
-        Assert.Empty(service.Settings.Buttons);
+        Assert.Empty(vm.Settings.Buttons);
 
         cross.SetKey(0x20, KeyModifiers.None);
         circle.Target = Buttons.Square;
-        Assert.Equal(2, service.Settings.Buttons.Count);
-        Assert.Equal(Buttons.Square, service.Settings.Buttons[Buttons.Circle].Target);
+        Assert.Equal(2, vm.Settings.Buttons.Count);
+        Assert.Equal(Buttons.Square, vm.Settings.Buttons[Buttons.Circle].Target);
 
         vm.ResetAll();
-        Assert.True(service.Settings.IsEmpty);
+        Assert.True(vm.Settings.IsEmpty);
     }
 
     [Fact]

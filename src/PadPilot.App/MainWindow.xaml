@@ -22,7 +22,21 @@
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="&#xE7FC;" Style="{StaticResource Icon}" FontSize="20" Foreground="{StaticResource AccentBrush}" Margin="0,0,10,0" />
                     <TextBlock Text="PadPilot" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" />
-                    <TextBlock Text="{Binding Status}" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Status}" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                               Visibility="{Binding HasOneOrNone, Converter={StaticResource BoolToVisibility}}" />
+                    <!-- Several controllers: which one the window shows -->
+                    <ComboBox ItemsSource="{Binding Controllers}" SelectedItem="{Binding SelectedController}" MinWidth="220" MaxWidth="330"
+                              ToolTip="{local:Tr Label_Controller}" AutomationProperties.Name="{local:Tr Label_Controller}"
+                              Visibility="{Binding HasSeveral, Converter={StaticResource BoolToVisibility}}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Label}" MaxWidth="230" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding BatteryText}" Foreground="{StaticResource MutedBrush}" Margin="10,0,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Margin="0,0,20,0" ToolTip="{local:Tr Label_Connection}"
@@ -527,6 +541,8 @@
                                     <Button Content="{local:Tr Profiles_OpenFolder}" Style="{StaticResource ActionButton}" Click="ProfileFolder_Click" Margin="0,0,8,8" />
                                 </WrapPanel>
                                 <TextBlock Text="{Binding Message}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                <TextBlock Text="{Binding SharedText}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           Visibility="{Binding IsShared, Converter={StaticResource BoolToVisibility}}" />
                                 <TextBlock Text="{local:Tr Profiles_Hint}" Style="{StaticResource Hint}" />
                             </StackPanel>
                         </Border>

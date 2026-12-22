@@ -12,8 +12,7 @@ public static class CrashLog
     private const string Separator = "=====";
     private const int MaxSize = 64 * 1024;
 
-    public static string FilePath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PadPilot", "crash.log");
+    public static string FilePath { get; } = Path.Combine(AppFolder.Path, "crash.log");
 
     public static void Write(Exception ex, string source)
     {

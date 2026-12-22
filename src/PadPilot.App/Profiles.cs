@@ -22,6 +22,21 @@ public sealed record TriggerProfile
 
     /// <summary>Machine mode: tenths of a second per strength.</summary>
     public int Period { get; init; } = 4;
+
+    private const int GallopFirstFoot = 2, GallopSecondFoot = 5;
+
+    public TriggerEffect ToEffect() => Mode switch
+    {
+        TriggerMode.Resistance => TriggerEffect.Resistance(Start, Strength),
+        TriggerMode.Section => TriggerEffect.Section(Start, End, Strength),
+        TriggerMode.Weapon => TriggerEffect.Weapon(Start, End, Strength),
+        TriggerMode.Vibration => TriggerEffect.Vibration(Start, Strength, Frequency),
+        TriggerMode.Slope => TriggerEffect.Slope(Start, End, Strength, Strength2),
+        TriggerMode.Bow => TriggerEffect.Bow(Start, End, Strength, Strength2),
+        TriggerMode.Galloping => TriggerEffect.Galloping(Start, End, GallopFirstFoot, GallopSecondFoot, Frequency),
+        TriggerMode.Machine => TriggerEffect.Machine(Start, End, Strength, Strength2, Frequency, Period),
+        _ => TriggerEffect.Off,
+    };
 }
 
 /// <summary>Everything on the Outputs tab except the rumble test sliders.</summary>
@@ -41,6 +56,42 @@ public sealed record OutputProfile
 
     /// <summary>Written for PadPilot 1.2, which only knew this switch; <see cref="LightbarEffect"/> wins when set.</summary>
     public bool LightbarShowsBattery { get; init; }
+
+    /// <summary>The effect in use; profiles from PadPilot 1.2 only have the battery switch.</summary>
+    public LightbarEffect Effect() =>
+        LightbarEffect != LightbarEffect.Static ? LightbarEffect
+        : LightbarShowsBattery ? LightbarEffect.Battery : LightbarEffect.Static;
+
+    /// <summary>What the controller gets, without the effect, rumble and anything mods add.</summary>
+    public OutputState ToState()
+    {
+        if (!TryParseColor(Lightbar, out int rgb))
+            TryParseColor(new OutputProfile().Lightbar, out rgb);
+        var leds = PadPilot.Core.PlayerLeds.None;
+        for (int i = 0; i < Math.Min(PlayerLeds.Length, 5); i++)
+            if (PlayerLeds[i])
+                leds |= (PadPilot.Core.PlayerLeds)((int)PadPilot.Core.PlayerLeds.Led1 << i);
+
+        return new OutputState
+        {
+            LightbarRed = (byte)(rgb >> 16),
+            LightbarGreen = (byte)(rgb >> 8),
+            LightbarBlue = (byte)rgb,
+            PlayerLeds = leds,
+            PlayerLedBrightness = LedBrightness,
+            MicLed = MicLed,
+            LeftTrigger = LeftTrigger.ToEffect(),
+            RightTrigger = RightTrigger.ToEffect(),
+        };
+    }
+
+    /// <summary>"#RRGGBB" or "RRGGBB".</summary>
+    public static bool TryParseColor(string? text, out int rgb)
+    {
+        string s = (text ?? "").Trim().TrimStart('#');
+        rgb = 0;
+        return s.Length == 6 && int.TryParse(s, System.Globalization.NumberStyles.HexNumber, null, out rgb);
+    }
 }
 
 /// <summary>
@@ -73,8 +124,7 @@ public sealed record Profile
 /// <summary>Profiles as one JSON file each in %AppData%\PadPilot\profiles.</summary>
 public static class ProfileStore
 {
-    public static string Folder { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PadPilot", "profiles");
+    public static string Folder => Path.Combine(AppFolder.Path, "profiles");
 
     private static readonly JsonSerializerOptions Json = new()
     {

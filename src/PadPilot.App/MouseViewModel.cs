@@ -1,4 +1,3 @@
-using System.Windows.Threading;
 using PadPilot.Core;
 using PadPilot.Core.Mouse;
 
@@ -6,25 +5,19 @@ namespace PadPilot.App;
 
 /// <summary>
 /// The "Mouse" tab. Sliders use whole numbers (1–100); they are converted to the service's units here.
-/// Changes take effect at once; they are written to the settings file when the app closes.
+/// Changes take effect at once.
 /// </summary>
 public sealed class MouseViewModel : ObservableObject
 {
-    private readonly MouseService _service;
-    private readonly Dispatcher _dispatcher;
     private TouchpadMouseSettings _touch;
     private GyroMouseSettings _gyro;
     private bool _isCalibrating;
     private string _calibrationText = "";
 
-    public MouseViewModel(MouseService service, AppSettings settings, Dispatcher dispatcher)
+    public MouseViewModel(AppSettings settings)
     {
-        _service = service;
-        _dispatcher = dispatcher;
         _touch = settings.TouchpadMouse;
         _gyro = settings.GyroMouse;
-        _service.Touchpad = _touch;
-        _service.Gyro = _gyro;
         Loc.Instance.PropertyChanged += (_, _) => UpdateCalibrationText();
         UpdateCalibrationText();
     }
@@ -55,17 +48,34 @@ public sealed class MouseViewModel : ObservableObject
 
     public void RefreshGyroSwitch() => OnPropertyChanged(nameof(GyroSwitchedOff));
 
+    /// <summary>Raised when the user changed something.</summary>
+    public event Action? Changed;
+
+    /// <summary>Raised when the gyro of the shown controller should be measured; answered with <see cref="CalibrationDone"/>.</summary>
+    public event Action? CalibrationRequested;
+
     public void Calibrate()
     {
         IsCalibrating = true;
         UpdateCalibrationText();
-        _service.StartCalibration(TimeSpan.FromSeconds(2), bias => _dispatcher.BeginInvoke(() =>
+        CalibrationRequested?.Invoke();
+    }
+
+    public void CalibrationDone(bool success)
+    {
+        IsCalibrating = false;
+        UpdateCalibrationText(failed: !success);
+    }
+
+    /// <summary>Resting value of the shown controller's gyro (from its calibration).</summary>
+    public Vector3S Bias
+    {
+        get => _gyro.Bias;
+        set
         {
-            IsCalibrating = false;
-            if (bias is Vector3S b)
-                SetGyro(_gyro with { Bias = b });
-            UpdateCalibrationText(failed: bias == null);
-        }));
+            _gyro = _gyro with { Bias = value };
+            UpdateCalibrationText();
+        }
     }
 
     public TouchpadMouseSettings TouchpadSettings => _touch;
@@ -76,9 +86,8 @@ public sealed class MouseViewModel : ObservableObject
     {
         _touch = touch;
         _gyro = gyro with { Bias = _gyro.Bias };
-        _service.Touchpad = _touch;
-        _service.Gyro = _gyro;
         OnPropertyChanged(string.Empty); // refresh every binding
+        Changed?.Invoke();
         UpdateCalibrationText();
     }
 
@@ -93,8 +102,8 @@ public sealed class MouseViewModel : ObservableObject
         if (value == _touch)
             return;
         _touch = value;
-        _service.Touchpad = value;
         OnPropertyChanged(name);
+        Changed?.Invoke();
     }
 
     private void SetGyro(GyroMouseSettings value, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
@@ -102,8 +111,8 @@ public sealed class MouseViewModel : ObservableObject
         if (value == _gyro)
             return;
         _gyro = value;
-        _service.Gyro = value;
         OnPropertyChanged(name);
+        Changed?.Invoke();
     }
 
     private void UpdateCalibrationText(bool failed = false)

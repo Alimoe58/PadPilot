@@ -104,7 +104,7 @@ public sealed class ButtonMappingRow : ObservableObject
 /// <summary>The "Buttons" tab: what each button and stick does. Part of a profile.</summary>
 public sealed class MappingViewModel : ObservableObject
 {
-    private readonly MappingService _service;
+    private MappingSettings _settings = new();
     private StickMode _leftStick;
     private StickMode _rightStick;
     private int _stickSpeed = 40;
@@ -120,9 +120,8 @@ public sealed class MappingViewModel : ObservableObject
         Buttons.Options, Buttons.Create, Buttons.PS, Buttons.TouchpadClick, Buttons.Mute,
     ];
 
-    public MappingViewModel(MappingService service)
+    public MappingViewModel()
     {
-        _service = service;
         Rows = new ObservableCollection<ButtonMappingRow>(Order.Select(b => new ButtonMappingRow(b)));
         foreach (var row in Rows)
             row.Changed += Push;
@@ -153,7 +152,10 @@ public sealed class MappingViewModel : ObservableObject
     /// <summary>Stick-as-mouse speed, 1–100 (× 30 pixels per second at full deflection).</summary>
     public int StickSpeed { get => _stickSpeed; set { if (Set(ref _stickSpeed, Math.Clamp(value, 1, 100))) Push(); } }
 
-    public MappingSettings Settings => _service.Settings;
+    public MappingSettings Settings => _settings;
+
+    /// <summary>Raised when the user changed something.</summary>
+    public event Action? Changed;
 
     public bool IsCapturing => _capturing != null;
 
@@ -203,8 +205,9 @@ public sealed class MappingViewModel : ObservableObject
         _rightStick = settings.RightStick;
         _stickSpeed = (int)Math.Clamp(Math.Round(settings.StickMouseSpeed / 30), 1, 100);
         _applying = false;
+        _settings = settings;
         OnPropertyChanged(string.Empty);
-        _service.Settings = settings;
+        Changed?.Invoke();
     }
 
     private void Push()
@@ -215,7 +218,7 @@ public sealed class MappingViewModel : ObservableObject
         foreach (var row in Rows)
             if (row.ToAction() is ButtonAction action)
                 buttons[row.Button] = action;
-        _service.Settings = new MappingSettings
+        _settings = new MappingSettings
         {
             Buttons = buttons,
             LeftStick = LeftStick,
@@ -223,6 +226,7 @@ public sealed class MappingViewModel : ObservableObject
             StickMouseSpeed = StickSpeed * 30,
         };
         OnPropertyChanged(nameof(Settings));
+        Changed?.Invoke();
     }
 }
 

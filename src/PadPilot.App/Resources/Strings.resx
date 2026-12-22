@@ -163,6 +163,9 @@
   <data name="Mods_Reset" xml:space="preserve"><value>Reset</value></data>
   <data name="Mods_ProtocolIntro" xml:space="preserve"><value>Mods send a JSON object as a UDP packet to 127.0.0.1 and the port on the left (or write it into the text file). Every field is optional – only what is sent changes:</value></data>
   <data name="Mods_ProtocolDetails" xml:space="preserve"><value>Trigger modes: off · resistance (start, strength) · section (start, end, strength) · weapon (start, end, strength) · vibration (start, strength, frequency). Positions 0–9, strength 1–8. micLed: off/on/pulse. &quot;reset&quot;: true hands control back to PadPilot. An empty object {} only asks for the status. Every packet is answered with JSON: controller, connection, battery, emulation. Full description: docs/MOD-PROTOKOLL.md</value></data>
+  <data name="Label_Controller" xml:space="preserve"><value>Which controller to show and set up. The one you pick rumbles briefly.</value></data>
+  <data name="Profiles_Shared" xml:space="preserve"><value>Also used by {0}: changes apply there too. To set them up separately, give one of them its own profile.</value></data>
+  <data name="Battery_LowNamed" xml:space="preserve"><value>{0}: battery low, {1} %. Time to charge.</value></data>
   <data name="Label_Profile" xml:space="preserve"><value>Profile</value></data>
   <data name="Tray_Profiles" xml:space="preserve"><value>Profile</value></data>
   <data name="Heading_Profiles" xml:space="preserve"><value>PROFILES</value></data>
@@ -172,7 +175,7 @@
   <data name="Profiles_Rename" xml:space="preserve"><value>Rename active</value></data>
   <data name="Profiles_Delete" xml:space="preserve"><value>Delete active</value></data>
   <data name="Profiles_OpenFolder" xml:space="preserve"><value>Open profile folder</value></data>
-  <data name="Profiles_Hint" xml:space="preserve"><value>A profile contains lightbar, LEDs, adaptive triggers, deadzones, emulation and mouse settings. Changes are saved to the active profile automatically (when switching and when closing). Not part of a profile: gyro calibration, language, window and mod options. Switch quickly at the top or in the tray menu.</value></data>
+  <data name="Profiles_Hint" xml:space="preserve"><value>A profile contains lightbar, LEDs, adaptive triggers, deadzones, emulation and mouse settings. Changes are saved to the active profile automatically (when switching and when closing). Not part of a profile: gyro calibration, language, window and mod options. Every controller has its own active profile, which PadPilot remembers. Switch quickly at the top or in the tray menu.</value></data>
   <data name="Profiles_NameMissing" xml:space="preserve"><value>Please enter a name first.</value></data>
   <data name="Profiles_NameTaken" xml:space="preserve"><value>A profile called &quot;{0}&quot; already exists.</value></data>
   <data name="Profiles_Created" xml:space="preserve"><value>Profile &quot;{0}&quot; created and active.</value></data>
@@ -196,7 +199,7 @@
   <data name="Games_Moved" xml:space="preserve"><value>{0} was linked to &quot;{1}&quot; and is now linked to &quot;{2}&quot; (a game can only have one profile).</value></data>
   <data name="Games_Removed" xml:space="preserve"><value>{0} removed.</value></data>
   <data name="Games_Running" xml:space="preserve"><value>{0} is running – profile &quot;{1}&quot; is active.</value></data>
-  <data name="Games_Hint" xml:space="preserve"><value>Start the game, then pick it from the list and link it to the active profile (or choose its .exe). When the game comes to the foreground, PadPilot switches to its profile; when you close the game, the previous profile comes back. Alt-tabbing out keeps the game&apos;s profile, so the virtual controller isn&apos;t taken away mid-game. Picking a profile by hand pauses this until the game is closed.</value></data>
+  <data name="Games_Hint" xml:space="preserve"><value>Start the game, then pick it from the list and link it to the active profile (or choose its .exe). When the game comes to the foreground, PadPilot switches all connected controllers to its profile; when you close the game, their previous profiles come back. Alt-tabbing out keeps the game&apos;s profile, so the virtual controller isn&apos;t taken away mid-game. Picking a profile by hand pauses this until the game is closed.</value></data>
   <data name="Set_StartWithWindows" xml:space="preserve"><value>Start with Windows (minimized in the tray)</value></data>
   <data name="Heading_Language" xml:space="preserve"><value>LANGUAGE</value></data>
   <data name="Label_Language" xml:space="preserve"><value>Language</value></data>

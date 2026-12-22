@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using PadPilot.Core.Emulation;
 using SDL;
 using static SDL.SDL3;
 
@@ -6,7 +7,7 @@ namespace PadPilot.Core.Controllers;
 
 /// <summary>
 /// Controllers of other brands (Xbox, Nintendo, Steam, 8BitDo …) through the SDL library. SDL isn't
-/// thread-safe, so everything it does happens on one worker thread, started when a controller is first
+/// thread-safe, so everything it does happens on one worker thread, started when controllers are first
 /// looked for. DualSense controllers are left to PadPilot's own driver, virtual pads are ignored.
 /// </summary>
 public sealed class SdlControllerSource : IControllerSource, IDisposable
@@ -16,30 +17,37 @@ public sealed class SdlControllerSource : IControllerSource, IDisposable
     private const ulong ActiveInterval = 2_000_000;  // ns between updates while a controller is open
     private const ulong IdleInterval = 100_000_000;  // ns while only waiting for one
     private static readonly TimeSpan RetryInterval = TimeSpan.FromMilliseconds(500);
+    private const int MaxRetries = 20; // then wait for the next change instead of asking forever
 
     private readonly bool _includeVirtual;
     private readonly ConcurrentQueue<Action> _work = new();
+    private readonly ConcurrentQueue<SdlController> _ready = new();
     private readonly object _startLock = new();
     private Thread? _thread;
     private volatile bool _stop;
     private volatile bool _wanted;
-    private volatile SdlController? _ready;
-    private SdlController? _open; // worker thread only
-    private DateTime? _retryAt;   // worker thread only
 
-    /// <param name="includeVirtual">Also accept virtual pads; only for tests, which have no other controller.</param>
+    // Worker thread only
+    private readonly List<SdlController> _open = [];
+    private DateTime? _retryAt;
+    private int _retries;
+
+    /// <param name="includeVirtual">Also accept virtual pads other than PadPilot's own; only for tests, which have no other controller.</param>
     public SdlControllerSource(bool includeVirtual = false) => _includeVirtual = includeVirtual;
 
     public event Action? Changed;
 
     /// <summary>
-    /// Opening takes a moment, so it happens in the background: the first call returns null, and
-    /// <see cref="Changed"/> is raised once a controller is ready to be picked up here.
+    /// Opening takes a moment, so it happens in the background: this returns what is ready by now, and
+    /// <see cref="Changed"/> is raised when there is more to pick up.
     /// </summary>
-    public IController? OpenFirst()
+    public IReadOnlyList<IController> OpenNew(IReadOnlyCollection<IController> open)
     {
-        if (Interlocked.Exchange(ref _ready, null) is SdlController controller && !controller.IsGone)
-            return controller;
+        var opened = new List<IController>();
+        while (_ready.TryDequeue(out var controller))
+            if (!controller.IsGone)
+                opened.Add(controller);
+
         _wanted = true;
         lock (_startLock)
         {
@@ -49,7 +57,7 @@ public sealed class SdlControllerSource : IControllerSource, IDisposable
                 _thread.Start();
             }
         }
-        return null;
+        return opened;
     }
 
     public bool IsPresent(IController controller) => controller is SdlController { IsGone: false };
@@ -90,15 +98,23 @@ public sealed class SdlControllerSource : IControllerSource, IDisposable
             while (_work.TryDequeue(out var action))
                 action();
             PumpEvents();
-            if (_wanted || DateTime.UtcNow >= _retryAt)
+            if (_wanted)
             {
                 _wanted = false;
-                OpenAny();
+                _retries = 0;
+                OpenAll();
             }
-            _open?.Update();
-            SDL_DelayNS(_open != null ? ActiveInterval : IdleInterval);
+            else if (DateTime.UtcNow >= _retryAt)
+            {
+                OpenAll();
+            }
+            for (int i = 0; i < _open.Count; i++)
+                _open[i].Update();
+            SDL_DelayNS(_open.Count > 0 ? ActiveInterval : IdleInterval);
         }
-        CloseCurrent();
+        foreach (var controller in _open)
+            controller.CloseHandle();
+        _open.Clear();
         SDL_Quit();
     }
 
@@ -109,69 +125,94 @@ public sealed class SdlControllerSource : IControllerSource, IDisposable
         {
             switch (e.Type)
             {
-                case SDL_EventType.SDL_EVENT_GAMEPAD_ADDED when _open == null:
-                    Changed?.Invoke();
+                case SDL_EventType.SDL_EVENT_GAMEPAD_ADDED:
+                    _wanted = true;
                     break;
-                case SDL_EventType.SDL_EVENT_GAMEPAD_REMOVED when _open != null && e.gdevice.which == _open.Id:
-                    var gone = _open;
-                    CloseCurrent();
-                    gone.ReportGone();
-                    Changed?.Invoke();
+                case SDL_EventType.SDL_EVENT_GAMEPAD_REMOVED:
+                    _wanted = true; // a controller that looked like the removed one may be clear now
+                    var id = e.gdevice.which;
+                    if (_open.Find(c => c.Id == id) is { } gone)
+                    {
+                        Close(gone);
+                        gone.ReportGone();
+                        Changed?.Invoke();
+                    }
                     break;
             }
         }
     }
 
-    private unsafe void OpenAny()
+    private unsafe void OpenAll()
     {
         _retryAt = null;
-        if (_open != null)
-            return;
         using var ids = SDL_GetGamepads();
+        var all = new List<(SDL_JoystickID Id, string Path)>();
         for (int i = 0; i < (ids?.Count ?? 0); i++)
+            all.Add((ids![i], SDL_GetGamepadPathForID(ids[i]) ?? ""));
+
+        bool any = false;
+        XboxSlots? slots = null;
+        foreach (var (id, sdlPath) in all)
         {
-            var id = ids![i];
-            string path = SDL_GetGamepadPathForID(id) ?? "";
-            if (!IsUsable(id, ref path))
+            if (_open.Exists(c => c.Id == id))
+                continue;
+            string path = sdlPath;
+            bool usable = XInputPads.IsSlot(path)
+                ? (slots ??= new XboxSlots(this, all)).IsUsable(id, ref path)
+                : _includeVirtual || !VirtualPadCheck.IsVirtual(path);
+            if (!usable)
                 continue;
             var pad = SDL_OpenGamepad(id);
             if (pad == null)
                 continue;
-            _open = new SdlController(this, pad, id, path);
-            _ready = _open;
+            var controller = new SdlController(this, pad, id, path);
+            _open.Add(controller);
+            _ready.Enqueue(controller);
+            any = true;
+        }
+        if (any)
             Changed?.Invoke();
-            return;
+    }
+
+    /// <summary>Tells real Xbox-style controllers from virtual ones, for one look at all of them.</summary>
+    private sealed class XboxSlots
+    {
+        private readonly SdlControllerSource _source;
+        private readonly List<(SDL_JoystickID Id, string Path)> _others; // all slots but those of PadPilot's own pads
+        private readonly List<XInputPads.Pad> _pads;
+        private readonly bool _ownUnknown;
+
+        public XboxSlots(SdlControllerSource source, List<(SDL_JoystickID Id, string Path)> all)
+        {
+            _source = source;
+            var own = Xbox360Pad.OwnSlots(out _ownUnknown);
+            _others = all.FindAll(s => XInputPads.IsSlot(s.Path) && !own.Contains(XInputPads.Slot(s.Path)));
+            _pads = XInputPads.WithoutOwn(XInputPads.FindAll(), own.Count);
+            if (source._includeVirtual)
+                _pads = _pads.ConvertAll(p => p with { IsVirtual = false });
+        }
+
+        /// <summary>False for virtual pads. Otherwise <paramref name="path"/> becomes the real device path if it can be found.</summary>
+        public bool IsUsable(SDL_JoystickID id, ref string path)
+        {
+            if (!_others.Exists(s => s.Id == id))
+                return false;
+            int vendor = SDL_GetGamepadVendorForID(id), product = SDL_GetGamepadProductForID(id);
+            int alike = _others.Count(s => SDL_GetGamepadVendorForID(s.Id) == vendor && SDL_GetGamepadProductForID(s.Id) == product);
+            string? devicePath = null;
+            var match = _ownUnknown ? XInputPads.Match.Unclear : XInputPads.Find(_pads, vendor, product, alike, out devicePath);
+            path = devicePath ?? path;
+            if (match == XInputPads.Match.Unclear && _source._retryAt == null && _source._retries++ < MaxRetries)
+                _source._retryAt = DateTime.UtcNow + RetryInterval;
+            return match == XInputPads.Match.Real;
         }
     }
 
-    /// <summary>False for virtual pads. For Xbox-style controllers, <paramref name="path"/> becomes the real device path if it can be found.</summary>
-    private bool IsUsable(SDL_JoystickID id, ref string path)
-    {
-        if (!XInputPads.IsSlot(path))
-            return _includeVirtual || !VirtualPadCheck.IsVirtual(path);
-
-        var pads = XInputPads.FindAll();
-        if (_includeVirtual)
-            pads = pads.ConvertAll(p => p with { IsVirtual = false });
-        var match = XInputPads.Find(pads, SDL_GetGamepadVendorForID(id), SDL_GetGamepadProductForID(id), out string? devicePath);
-        path = devicePath ?? path;
-        if (match == XInputPads.Match.Unclear)
-            _retryAt = DateTime.UtcNow + RetryInterval;
-        return match == XInputPads.Match.Real;
-    }
-
-    /// <summary>Closes a controller the app no longer uses. SDL thread only.</summary>
+    /// <summary>Closes a controller that is gone or that the app no longer uses. SDL thread only.</summary>
     internal void Close(SdlController controller)
     {
-        if (_open == controller)
-            CloseCurrent();
-    }
-
-    private void CloseCurrent()
-    {
-        _open?.CloseHandle();
-        _open = null;
-        _ready = null;
+        if (_open.Remove(controller))
+            controller.CloseHandle();
     }
 
     public void Dispose()

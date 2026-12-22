@@ -4,9 +4,9 @@ using System.Text.Json;
 namespace PadPilot.Core.Emulation;
 
 /// <summary>
-/// Hides the real DualSense from games through the HidHide driver (via its official command line tool),
-/// so games only see the virtual controller. PadPilot registers itself as allowed first, otherwise it
-/// would lose the controller too. Everything it changes is undone by <see cref="Release"/>.
+/// Hides real controllers from games through the HidHide driver (via its official command line tool),
+/// so games only see the virtual ones. PadPilot registers itself as allowed first, otherwise it
+/// would lose the controllers too. Everything it changes is undone by <see cref="Release"/>.
 /// </summary>
 public sealed class HidHideController
 {
@@ -15,108 +15,120 @@ public sealed class HidHideController
         "Nefarius Software Solutions", "HidHide", "x64", "HidHideCLI.exe");
 
     private readonly object _lock = new();
+    private readonly Func<string[], string> _run;
 
-    /// <param name="hiddenInstance">Device PadPilot hid in an earlier run that may not have been released (crash).</param>
+    // Hidden by PadPilot: device instance path → HID device path ("" if it was hidden in an earlier run).
+    private readonly Dictionary<string, string> _hidden = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <param name="hiddenInstances">Devices PadPilot hid in an earlier run that may not have been released (crash).</param>
     /// <param name="cloakSetByUs">Whether that earlier run switched hiding on.</param>
-    public HidHideController(string? hiddenInstance = null, bool cloakSetByUs = false)
+    /// <param name="run">Runs the command line tool and returns its output; only replaced in tests.</param>
+    public HidHideController(IEnumerable<string>? hiddenInstances = null, bool cloakSetByUs = false, Func<string[], string>? run = null)
     {
-        HiddenInstance = hiddenInstance;
+        foreach (string instance in hiddenInstances ?? [])
+            _hidden[instance] = "";
         CloakSetByUs = cloakSetByUs;
+        _run = run ?? Run;
     }
 
     public static bool IsInstalled => File.Exists(CliPath);
 
-    /// <summary>Device instance path currently hidden by PadPilot, or null.</summary>
-    public string? HiddenInstance { get; private set; }
+    /// <summary>Device instance paths currently hidden by PadPilot.</summary>
+    public IReadOnlyList<string> HiddenInstances
+    {
+        get
+        {
+            lock (_lock)
+                return [.. _hidden.Keys];
+        }
+    }
 
     /// <summary>True if PadPilot switched HidHide's hiding on (and should switch it off again).</summary>
     public bool CloakSetByUs { get; private set; }
 
     public string? LastError { get; private set; }
 
-    /// <summary>Hides the controller with the given HID device path from every app except <paramref name="allowedApp"/>.</summary>
-    public bool Hide(string devicePath, string allowedApp)
+    /// <summary>Whether PadPilot hides the controller with this HID device path.</summary>
+    public bool IsHidden(string devicePath)
+    {
+        lock (_lock)
+            return _hidden.ContainsValue(devicePath);
+    }
+
+    /// <summary>
+    /// Hides exactly the controllers with these HID device paths from every app except <paramref name="allowedApp"/>;
+    /// others hidden before are given back. With none left, HidHide's previous on/off state is restored.
+    /// </summary>
+    /// <returns>False if something didn't work, see <see cref="LastError"/>; the rest is done anyway.</returns>
+    public bool Update(IReadOnlyCollection<string> devicePaths, string allowedApp)
     {
         lock (_lock)
         {
             LastError = null;
             try
             {
-                string? instance = FindInstancePath(devicePath);
-                if (instance == null)
+                foreach (string instance in _hidden.Where(h => !devicePaths.Contains(h.Value)).Select(h => h.Key).ToList())
                 {
-                    LastError = "Controller not found in HidHide's device list.";
-                    return false;
+                    _run(["--dev-unhide", instance]);
+                    _hidden.Remove(instance);
                 }
-                if (HiddenInstance != null && !HiddenInstance.Equals(instance, StringComparison.OrdinalIgnoreCase))
-                    ReleaseLocked();
 
-                bool cloakOn = Run("--cloak-state").Trim() == "--cloak-on";
-                // Register first, then hide: PadPilot must never lose access to its own controller.
-                Run("--app-reg", allowedApp, "--dev-hide", instance, "--cloak-on");
-                HiddenInstance = instance;
-                CloakSetByUs |= !cloakOn;
-                return true;
+                var missing = devicePaths.Where(p => !_hidden.ContainsValue(p)).ToList();
+                if (missing.Count > 0)
+                    HideLocked(missing, allowedApp);
+
+                // Only switch hiding off if we switched it on and nothing else (set up by the user) is hidden.
+                if (_hidden.Count == 0 && CloakSetByUs)
+                {
+                    if (!_run(["--dev-list"]).Contains("--dev-hide", StringComparison.Ordinal))
+                        _run(["--cloak-off"]);
+                    CloakSetByUs = false;
+                }
             }
             catch (Exception ex) when (ex is IOException or InvalidOperationException or JsonException or System.ComponentModel.Win32Exception)
             {
                 LastError = ex.Message;
-                return false;
             }
+            return LastError == null;
         }
     }
 
-    /// <summary>Gives the controller back to all apps and restores HidHide's previous on/off state.</summary>
-    public bool Release()
+    /// <summary>Gives all controllers back to all apps and restores HidHide's previous on/off state.</summary>
+    public bool Release() => Update([], "");
+
+    private void HideLocked(List<string> devicePaths, string allowedApp)
     {
-        lock (_lock)
+        var instances = FindInstancePaths();
+        bool prepared = false;
+        foreach (string path in devicePaths)
         {
-            LastError = null;
-            try
+            if (!instances.TryGetValue(path, out string? instance))
             {
-                ReleaseLocked();
-                return true;
+                LastError = "Controller not found in HidHide's device list.";
+                continue;
             }
-            catch (Exception ex) when (ex is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
-            {
-                LastError = ex.Message;
-                return false;
-            }
+            bool cloakOn = prepared || _run(["--cloak-state"]).Trim() == "--cloak-on";
+            // Register first, then hide: PadPilot must never lose access to its own controllers.
+            _run(["--app-reg", allowedApp, "--dev-hide", instance, "--cloak-on"]);
+            _hidden[instance] = path;
+            CloakSetByUs |= !cloakOn;
+            prepared = true;
         }
     }
 
-    private void ReleaseLocked()
+    /// <summary>Maps HidSharp's device paths (symbolic links) to the device instance paths HidHide works with.</summary>
+    private Dictionary<string, string> FindInstancePaths()
     {
-        if (HiddenInstance != null)
-        {
-            Run("--dev-unhide", HiddenInstance);
-            HiddenInstance = null;
-        }
-        // Only switch hiding off if we switched it on and nothing else (set up by the user) is hidden.
-        if (CloakSetByUs && !Run("--dev-list").Contains("--dev-hide", StringComparison.Ordinal))
-            Run("--cloak-off");
-        CloakSetByUs = false;
-    }
-
-    /// <summary>Maps HidSharp's device path (symbolic link) to the device instance path HidHide works with.</summary>
-    private static string? FindInstancePath(string devicePath)
-    {
-        using var doc = JsonDocument.Parse(Run("--dev-all").Trim());
+        var found = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        using var doc = JsonDocument.Parse(_run(["--dev-all"]).Trim());
         foreach (var group in doc.RootElement.EnumerateArray())
-        {
             foreach (var device in group.GetProperty("devices").EnumerateArray())
-            {
-                if (device.GetProperty("symbolicLink").GetString() is string link &&
-                    link.Equals(devicePath, StringComparison.OrdinalIgnoreCase))
-                {
-                    return device.GetProperty("deviceInstancePath").GetString();
-                }
-            }
-        }
-        return null;
+                if (device.GetProperty("symbolicLink").GetString() is string link && device.GetProperty("deviceInstancePath").GetString() is string instance)
+                    found[link] = instance;
+        return found;
     }
 
-    private static string Run(params string[] args)
+    private static string Run(string[] args)
     {
         var info = new ProcessStartInfo(CliPath)
         {

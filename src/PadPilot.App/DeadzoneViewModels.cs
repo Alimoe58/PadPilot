@@ -39,6 +39,8 @@ public sealed class StickDeadzoneViewModel : ObservableObject
 
     public DeadzoneSettings Settings => _settings;
 
+    public event Action? Changed;
+
     public static IReadOnlyList<DeadzoneShape> Shapes { get; } = Enum.GetValues<DeadzoneShape>();
 
     /// <summary>Inner deadzone in percent (0–50).</summary>
@@ -117,6 +119,7 @@ public sealed class StickDeadzoneViewModel : ObservableObject
         OnPropertyChanged(nameof(InnerOffset));
         OnPropertyChanged(nameof(OuterSize));
         OnPropertyChanged(nameof(OuterOffset));
+        Changed?.Invoke();
     }
 
     private static Point ToCanvas(StickVector v) => new(Center + v.X * Radius, Center + v.Y * Radius);
@@ -168,6 +171,8 @@ public sealed class TriggerDeadzoneViewModel : ObservableObject
     public Buttons Button { get; }
     public DeadzoneSettings Settings => _settings;
 
+    public event Action? Changed;
+
     public int Inner { get => _inner; set { if (Set(ref _inner, value)) SettingsChanged(); } }
     public int Outer { get => _outer; set { if (Set(ref _outer, value)) SettingsChanged(); } }
 
@@ -188,8 +193,11 @@ public sealed class TriggerDeadzoneViewModel : ObservableObject
         OutputPercent = Deadzones.ApplyTrigger(raw, _settings) * 100;
     }
 
-    private void SettingsChanged() =>
+    private void SettingsChanged()
+    {
         _settings = new DeadzoneSettings { Inner = Inner / 100.0, Outer = Outer / 100.0 };
+        Changed?.Invoke();
+    }
 }
 
 /// <summary>Everything on the "Sticks &amp; deadzones" tab.</summary>
@@ -201,7 +209,16 @@ public sealed class DeadzonesViewModel
         RightStick = new StickDeadzoneViewModel(settings.RightStick);
         L2 = new TriggerDeadzoneViewModel(Buttons.L2, settings.L2);
         R2 = new TriggerDeadzoneViewModel(Buttons.R2, settings.R2);
+        LeftStick.Changed += RaiseChanged;
+        RightStick.Changed += RaiseChanged;
+        L2.Changed += RaiseChanged;
+        R2.Changed += RaiseChanged;
     }
+
+    /// <summary>Raised when the user changed something.</summary>
+    public event Action? Changed;
+
+    private void RaiseChanged() => Changed?.Invoke();
 
     public StickDeadzoneViewModel LeftStick { get; }
     public StickDeadzoneViewModel RightStick { get; }
@@ -215,15 +232,6 @@ public sealed class DeadzonesViewModel
         L2.Update(state.L2);
         R2.Update(state.R2);
     }
-
-    /// <summary>Current deadzones of all four inputs, as used by the emulation.</summary>
-    public PadPilot.Core.Emulation.DeadzoneProfile Profile => new()
-    {
-        LeftStick = LeftStick.Settings,
-        RightStick = RightStick.Settings,
-        L2 = L2.Settings,
-        R2 = R2.Settings,
-    };
 
     public void SaveTo(AppSettings settings)
     {

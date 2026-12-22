@@ -49,7 +49,7 @@ public class SdlTests
         var real = new XInputPads.Pad("real", 0x045E, 0x028E, false);
         var ours = new XInputPads.Pad("ours", 0x045E, 0x028E, true);
         var series = new XInputPads.Pad("series", 0x045E, 0x0B12, false);
-        XInputPads.Match Find(int product, out string? path, params XInputPads.Pad[] pads) => XInputPads.Find(pads, 0x045E, product, out path);
+        XInputPads.Match Find(int product, out string? path, params XInputPads.Pad[] pads) => XInputPads.Find(pads, 0x045E, product, 1, out path);
 
         Assert.Equal(XInputPads.Match.Real, Find(0x028E, out var path, real, series));
         Assert.Equal("real", path);
@@ -67,7 +67,30 @@ public class SdlTests
         Assert.Equal(XInputPads.Match.Real, Find(0, out path, series));
         Assert.Equal("series", path);
         Assert.Equal(XInputPads.Match.Virtual, Find(0, out _, ours));
+        // Two slots but only one device so far: Windows is still setting up the other one, which may be virtual.
+        Assert.Equal(XInputPads.Match.Unclear, XInputPads.Find([real], 0x045E, 0x028E, 2, out _));
     }
+
+    [Fact]
+    public void OwnVirtualPadsDoNotHideARealTwin()
+    {
+        var real = new XInputPads.Pad("real", 0x045E, 0x028E, false);
+        var ours = new XInputPads.Pad("virtual", 0x045E, 0x028E, true);
+
+        var rest = XInputPads.WithoutOwn([ours, real, ours], 2);
+        Assert.Equal([real], rest);
+        Assert.Equal(XInputPads.Match.Real, XInputPads.Find(rest, 0x045E, 0x028E, 1, out var path));
+        Assert.Equal("real", path);
+        // A virtual pad of another program stays a reason for doubt.
+        Assert.Equal(XInputPads.Match.Unclear, XInputPads.Find(XInputPads.WithoutOwn([ours, real, ours], 1), 0x045E, 0x028E, 1, out _));
+    }
+
+    [Theory]
+    [InlineData("XInput#0", 0)]
+    [InlineData("XInput#3", 3)]
+    [InlineData("XInput#", -1)]
+    [InlineData(@"\\?\HID#VID_057E", -1)]
+    public void XInputSlotNumbersAreRead(string path, int slot) => Assert.Equal(slot, XInputPads.Slot(path));
 
     [Theory]
     [InlineData(SDL_GamepadType.SDL_GAMEPAD_TYPE_XBOX360, 0x045E, SDL_GamepadButtonLabel.SDL_GAMEPAD_BUTTON_LABEL_A, ControllerKind.Xbox)]
