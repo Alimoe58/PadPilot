@@ -119,9 +119,9 @@ public sealed class ControllerSession : ObservableObject, IDisposable
         if (Device == null)
             return;
         Device.MotionDisabled = AppSettings.Current.GyroDisabled;
+        Mapping.Attach(Device); // before the emulation, which asks it for combinations
         Emulation.Attach(Device);
         Mouse.Attach(Device);
-        Mapping.Attach(Device);
         _idle.Reset(_clock.Elapsed);
     }
 
@@ -130,7 +130,9 @@ public sealed class ControllerSession : ObservableObject, IDisposable
     {
         Profile = profile;
         Mapping.Settings = profile.Mapping.Sanitized(); // profile files can be edited by hand
+        Mapping.TouchpadIsMouse = profile.TouchpadMouse.Enabled;
         Mouse.Touchpad = profile.TouchpadMouse;
+        Mouse.SwipeButtons = Mapping.Settings.SwipeHolds;
         Mouse.Gyro = profile.GyroMouse with { Bias = _gyroBias };
         Emulation.Deadzones = new DeadzoneProfile { LeftStick = profile.LeftStick, RightStick = profile.RightStick, L2 = profile.L2, R2 = profile.R2 };
         if (Emulation.Mode != profile.EmulationMode) // setting the same mode again would retry after an error

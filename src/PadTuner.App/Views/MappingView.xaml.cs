@@ -21,8 +21,16 @@ public partial class MappingView : UserControl
     /// <summary>The main window passes the next key press to the row (see MainWindow.OnPreviewKeyDown).</summary>
     private void CaptureKey_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { DataContext: ButtonMappingRow row })
+        if (sender is FrameworkElement { DataContext: ActionRow row })
             ViewModel?.StartCapture(row);
+    }
+
+    private void AddCombo_Click(object sender, RoutedEventArgs e) => ViewModel?.AddCombo();
+
+    private void RemoveCombo_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ComboRow row })
+            ViewModel?.RemoveCombo(row);
     }
 
     private void MicMute_Click(object sender, RoutedEventArgs e) => ViewModel?.UseMicButtonForMute();

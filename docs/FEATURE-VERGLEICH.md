@@ -50,6 +50,7 @@ Legende: ✅ vorhanden · 🗓️ im Fahrplan · ➕ Vorschlag für den Fahrplan
 | Tasten neu belegen | ✅ | ✅ andere Taste, Aus, Taste/Kombination, Maus, Spezialaktion (pro Profil) |
 | Controller → Tastatur/Maus (für Spiele ohne Controller-Support) | ✅ | ✅ Tasten → Tastatur/Maus, Sticks → Maus, WASD oder Pfeiltasten |
 | Tastatur-Kürzel / Makros | ✅ (Shortcuts) | ✅ Tastenkombinationen (z. B. Strg+Umschalt+M); Makros ➕ |
+| Kombinationen, Mehrfach-Tippen, Touchpad-Wischen, Turbo | – (nicht geprüft) | ✅ Taste oder Finger halten + Taste, 2×/3× tippen, Wischen in vier Richtungen, Turbo (pro Profil) |
 
 ## Spiele-Anbindung
 

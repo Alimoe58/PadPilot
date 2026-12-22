@@ -66,6 +66,7 @@ The update PadPilot offers is PadTuner. If PadPilot installs it for you, the fil
 | **Inputs** | Live view of every button, stick, trigger, the touchpad and motion sensors; battery and charging status; USB and Bluetooth with automatic reconnect; button names and drawing match the connected controller |
 | **Several controllers** | Each connected controller has its own profile and its own virtual controller; PadTuner remembers which profile belongs to which controller |
 | **Button mapping** | Remap any button to another button, a key or key combination, a mouse click or scroll, or a special action (mute the microphone, next profile, turn off the controller); sticks as mouse, WASD or arrow keys – for games without controller support |
+| **Combinations and gestures** | Hold a button (or a finger on the touchpad) and press another one, double or triple tap, or swipe over the touchpad in four directions – each with its own action; optional turbo that repeats it while you hold the button |
 | **Sticks & deadzones** | Inner and outer deadzones (round or cross-shaped) for both sticks and both triggers, stick drift display, circularity test |
 | **Lightbar & LEDs** | *(DualSense, partly DualShock 4)* Colour field with intensity and brightness, effects (breathing, rainbow, battery level); player LEDs; mic LED; rumble test |
 | **Triggers** | *(DualSense)* Adaptive triggers with 8 modes (resistance, section, weapon, vibration, slope, bow, gallop, machine), ready-made presets as cards, and a graph of the resistance along the pull with the live trigger position |

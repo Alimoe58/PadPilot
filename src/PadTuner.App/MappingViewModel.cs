@@ -7,8 +7,8 @@ using MouseAction = PadTuner.Core.Mapping.MouseAction;
 
 namespace PadTuner.App;
 
-/// <summary>One controller button on the "Buttons" tab.</summary>
-public sealed class ButtonMappingRow : ObservableObject
+/// <summary>Something that can be chosen for a button or combination on the "Buttons" tab.</summary>
+public abstract class ActionRow : ObservableObject
 {
     private ActionKind _kind;
     private Buttons _target;
@@ -17,21 +17,13 @@ public sealed class ButtonMappingRow : ObservableObject
     private MouseAction _mouse;
     private SpecialAction _special;
     private bool _isCapturing;
-    private bool _isAvailable = true;
 
-    public ButtonMappingRow(Buttons button)
-    {
-        Button = button;
-        _target = button;
-    }
-
-    public Buttons Button { get; }
-
-    /// <summary>False when the connected controller doesn't have this button; its action is kept.</summary>
-    public bool IsAvailable { get => _isAvailable; set => Set(ref _isAvailable, value); }
+    protected ActionRow(Buttons target) => _target = target;
 
     /// <summary>Raised when the row's action changed.</summary>
     public event Action? Changed;
+
+    protected void OnChanged() => Changed?.Invoke();
 
     public ActionKind Kind
     {
@@ -79,18 +71,17 @@ public sealed class ButtonMappingRow : ObservableObject
 
     public void RefreshTexts() => OnPropertyChanged(nameof(KeyText));
 
-    /// <summary>The action, or null when the button is unchanged.</summary>
-    public ButtonAction? ToAction() => Kind switch
+    /// <summary>The action, or null when nothing (complete) is chosen.</summary>
+    public virtual ButtonAction? ToAction() => Kind switch
     {
         ActionKind.Default => null,
         ActionKind.Key when _key == 0 => null, // no key chosen yet
-        ActionKind.Button when Target == Button => null,
         _ => new ButtonAction { Kind = Kind, Target = Target, Key = _key, Modifiers = _modifiers, Mouse = Mouse, Special = Special },
     };
 
-    public void Apply(ButtonAction? a)
+    protected void Apply(ButtonAction? a, Buttons defaultTarget)
     {
-        _target = a?.Kind == ActionKind.Button ? a.Target : Button;
+        _target = a?.Kind == ActionKind.Button ? a.Target : defaultTarget;
         _key = a?.Key ?? 0;
         _modifiers = a?.Modifiers ?? KeyModifiers.None;
         _mouse = a?.Mouse ?? MouseAction.LeftClick;
@@ -101,6 +92,77 @@ public sealed class ButtonMappingRow : ObservableObject
     }
 }
 
+/// <summary>One controller button on the "Buttons" tab.</summary>
+public sealed class ButtonMappingRow(Buttons button) : ActionRow(button)
+{
+    private bool _isAvailable = true;
+
+    public Buttons Button { get; } = button;
+
+    /// <summary>False when the connected controller doesn't have this button; its action is kept.</summary>
+    public bool IsAvailable { get => _isAvailable; set => Set(ref _isAvailable, value); }
+
+    public override ButtonAction? ToAction() => Kind == ActionKind.Button && Target == Button ? null : base.ToAction();
+
+    public void Apply(ButtonAction? a) => Apply(a, Button);
+}
+
+/// <summary>
+/// One combination on the "Buttons" tab. What to hold and what triggers it are single lists of buttons
+/// and touchpad gestures, so both are kept as enum values of either type.
+/// </summary>
+public sealed class ComboRow : ActionRow
+{
+    private Enum _hold;
+    private Enum _trigger;
+    private Taps _taps;
+    private bool _turbo;
+
+    public ComboRow(Combo combo) : base(Buttons.Cross)
+    {
+        _hold = combo.HoldFinger ? TouchGesture.Finger : combo.Hold;
+        _trigger = combo.IsSwipe ? combo.Swipe : combo.Button;
+        _taps = combo.Taps;
+        _turbo = combo.Turbo;
+        Apply(combo.Action, combo.IsSwipe ? Buttons.Cross : combo.Button);
+    }
+
+    public Enum Hold { get => _hold; set { if (value != null && Set(ref _hold, value)) Refresh(); } }
+    public Enum Trigger { get => _trigger; set { if (value != null && Set(ref _trigger, value)) Refresh(); } }
+    public Taps Taps { get => _taps; set { if (Set(ref _taps, value)) OnChanged(); } }
+    public bool Turbo { get => _turbo; set { if (Set(ref _turbo, value)) OnChanged(); } }
+
+    /// <summary>Taps and turbo only exist for buttons.</summary>
+    public bool IsButton => Trigger is Buttons;
+
+    /// <summary>The chosen parts can't work together, e.g. holding and pressing the same button.</summary>
+    public bool IsImpossible => Trigger.Equals(Hold) || (Trigger is TouchGesture && Hold is TouchGesture);
+
+    /// <summary>The combination, or null while something is missing or impossible.</summary>
+    public Combo? ToCombo()
+    {
+        if (IsImpossible || ToAction() is not ButtonAction action)
+            return null;
+        return new Combo
+        {
+            Hold = Hold is Buttons hold ? hold : Buttons.None,
+            HoldFinger = Hold is TouchGesture.Finger,
+            Button = Trigger is Buttons button ? button : Buttons.None,
+            Swipe = Trigger is TouchGesture swipe ? swipe : TouchGesture.None,
+            Taps = IsButton ? Taps : Taps.Single,
+            Turbo = IsButton && Turbo,
+            Action = action,
+        };
+    }
+
+    private void Refresh()
+    {
+        OnPropertyChanged(nameof(IsButton));
+        OnPropertyChanged(nameof(IsImpossible));
+        OnChanged();
+    }
+}
+
 /// <summary>The "Buttons" tab: what each button and stick does. Part of a profile.</summary>
 public sealed class MappingViewModel : ObservableObject
 {
@@ -108,8 +170,9 @@ public sealed class MappingViewModel : ObservableObject
     private StickMode _leftStick;
     private StickMode _rightStick;
     private int _stickSpeed = 40;
+    private int _turboRate = 10;
     private bool _applying;
-    private ButtonMappingRow? _capturing;
+    private ActionRow? _capturing;
 
     // Order on the tab: face buttons, shoulders, sticks, d-pad, centre buttons.
     private static readonly Buttons[] Order =
@@ -127,14 +190,23 @@ public sealed class MappingViewModel : ObservableObject
             row.Changed += Push;
         Loc.Instance.PropertyChanged += (_, _) =>
         {
-            foreach (var row in Rows)
+            foreach (var row in Rows.Concat<ActionRow>(Combos))
                 row.RefreshTexts();
         };
     }
 
     public ObservableCollection<ButtonMappingRow> Rows { get; }
 
+    public ObservableCollection<ComboRow> Combos { get; } = [];
+    public bool HasCombos => Combos.Count > 0;
+    public bool CanAddCombo => Combos.Count < MappingSettings.MaxCombos;
+
     public static IReadOnlyList<ActionKind> Kinds { get; } = Enum.GetValues<ActionKind>();
+    public static IReadOnlyList<ActionKind> ComboKinds { get; } = Kinds.Where(k => k != ActionKind.Default).ToList();
+    public static IReadOnlyList<Enum> Holds { get; } = [Buttons.None, .. Order.Cast<Enum>(), TouchGesture.Finger];
+    public static IReadOnlyList<Enum> Triggers { get; } =
+        [.. Order.Cast<Enum>(), TouchGesture.SwipeUp, TouchGesture.SwipeDown, TouchGesture.SwipeLeft, TouchGesture.SwipeRight];
+    public static IReadOnlyList<Taps> TapCounts { get; } = Enum.GetValues<Taps>();
     public static IReadOnlyList<Buttons> Targets { get; } = Order.Where(b => b != Buttons.Mute).ToList();
     public static IReadOnlyList<MouseAction> MouseActions { get; } = Enum.GetValues<MouseAction>();
     public static IReadOnlyList<SpecialAction> SpecialActions { get; } = Enum.GetValues<SpecialAction>();
@@ -152,6 +224,40 @@ public sealed class MappingViewModel : ObservableObject
     /// <summary>Stick-as-mouse speed, 1–100 (× 30 pixels per second at full deflection).</summary>
     public int StickSpeed { get => _stickSpeed; set { if (Set(ref _stickSpeed, Math.Clamp(value, 1, 100))) Push(); } }
 
+    /// <summary>Presses per second of combinations with turbo.</summary>
+    public int TurboRate { get => _turboRate; set { if (Set(ref _turboRate, Math.Clamp(value, MappingSettings.MinTurboRate, MappingSettings.MaxTurboRate))) Push(); } }
+
+    /// <summary>A new entry to fill in; it counts once an action is chosen.</summary>
+    public void AddCombo()
+    {
+        if (CanAddCombo)
+            Add(new Combo { Hold = Buttons.L1, Button = Buttons.Square, Action = new ButtonAction { Kind = ActionKind.Key } });
+    }
+
+    public void RemoveCombo(ComboRow row)
+    {
+        if (_capturing == row)
+            StopCapture();
+        row.Changed -= Push;
+        Combos.Remove(row);
+        CombosChanged();
+        Push();
+    }
+
+    private void Add(Combo combo)
+    {
+        var row = new ComboRow(combo);
+        row.Changed += Push;
+        Combos.Add(row);
+        CombosChanged();
+    }
+
+    private void CombosChanged()
+    {
+        OnPropertyChanged(nameof(HasCombos));
+        OnPropertyChanged(nameof(CanAddCombo));
+    }
+
     public MappingSettings Settings => _settings;
 
     /// <summary>Raised when the user changed something.</summary>
@@ -160,7 +266,7 @@ public sealed class MappingViewModel : ObservableObject
     public bool IsCapturing => _capturing != null;
 
     /// <summary>The next key pressed in the window goes to this row; clicking the row again cancels.</summary>
-    public void StartCapture(ButtonMappingRow row)
+    public void StartCapture(ActionRow row)
     {
         bool cancel = _capturing == row;
         StopCapture();
@@ -201,6 +307,12 @@ public sealed class MappingViewModel : ObservableObject
         StopCapture();
         foreach (var row in Rows)
             row.Apply(settings.Buttons.TryGetValue(row.Button, out var action) ? action : null);
+        foreach (var row in Combos)
+            row.Changed -= Push;
+        Combos.Clear();
+        foreach (var combo in settings.Combos)
+            Add(combo);
+        _turboRate = settings.TurboRate;
         _leftStick = settings.LeftStick;
         _rightStick = settings.RightStick;
         _stickSpeed = (int)Math.Clamp(Math.Round(settings.StickMouseSpeed / 30), 1, 100);
@@ -221,6 +333,8 @@ public sealed class MappingViewModel : ObservableObject
         _settings = new MappingSettings
         {
             Buttons = buttons,
+            Combos = Combos.Select(c => c.ToCombo()).OfType<Combo>().ToList(),
+            TurboRate = TurboRate,
             LeftStick = LeftStick,
             RightStick = RightStick,
             StickMouseSpeed = StickSpeed * 30,

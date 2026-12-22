@@ -3,15 +3,34 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:PadTuner.App">
+    <UserControl.Resources>
+        <!-- What an action needs besides its kind. DataContext: ActionRow -->
+        <DataTemplate x:Key="ActionValue">
+            <Grid>
+                <ComboBox ItemsSource="{x:Static local:MappingViewModel.Targets}" SelectedItem="{Binding Target}" MinWidth="170"
+                          Visibility="{Binding UsesTarget, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="{Binding KeyText}" Style="{StaticResource ActionButton}" MinWidth="170" Margin="0"
+                        Click="CaptureKey_Click" Visibility="{Binding UsesKey, Converter={StaticResource BoolToVisibility}}" />
+                <ComboBox ItemsSource="{x:Static local:MappingViewModel.MouseActions}" SelectedItem="{Binding Mouse}" MinWidth="170"
+                          Visibility="{Binding UsesMouse, Converter={StaticResource BoolToVisibility}}" />
+                <ComboBox ItemsSource="{x:Static local:MappingViewModel.SpecialActions}" SelectedItem="{Binding Special}" MinWidth="170"
+                          Visibility="{Binding UsesSpecial, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="2*" />
             </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
             <!-- One row per button -->
-            <Border Style="{StaticResource Panel}" VerticalAlignment="Top">
+            <Border Grid.Row="1" Style="{StaticResource Panel}" VerticalAlignment="Top">
                 <StackPanel>
                     <TextBlock Text="{local:Tr Heading_ButtonMapping}" Style="{StaticResource Heading}" />
                     <ItemsControl ItemsSource="{Binding Rows}">
@@ -39,14 +58,7 @@
                                     </TextBlock>
                                     <ComboBox ItemsSource="{x:Static local:MappingViewModel.Kinds}" SelectedItem="{Binding Kind}"
                                               MinWidth="150" Margin="0,0,8,0" />
-                                    <ComboBox ItemsSource="{x:Static local:MappingViewModel.Targets}" SelectedItem="{Binding Target}" MinWidth="170"
-                                              Visibility="{Binding UsesTarget, Converter={StaticResource BoolToVisibility}}" />
-                                    <Button Content="{Binding KeyText}" Style="{StaticResource ActionButton}" MinWidth="170" Margin="0"
-                                            Click="CaptureKey_Click" Visibility="{Binding UsesKey, Converter={StaticResource BoolToVisibility}}" />
-                                    <ComboBox ItemsSource="{x:Static local:MappingViewModel.MouseActions}" SelectedItem="{Binding Mouse}" MinWidth="170"
-                                              Visibility="{Binding UsesMouse, Converter={StaticResource BoolToVisibility}}" />
-                                    <ComboBox ItemsSource="{x:Static local:MappingViewModel.SpecialActions}" SelectedItem="{Binding Special}" MinWidth="170"
-                                              Visibility="{Binding UsesSpecial, Converter={StaticResource BoolToVisibility}}" />
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ActionValue}" />
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -54,7 +66,57 @@
                 </StackPanel>
             </Border>
 
-            <StackPanel Grid.Column="1">
+            <!-- Combinations and gestures, over both columns -->
+            <Border Grid.ColumnSpan="2" Style="{StaticResource Panel}">
+                <StackPanel>
+                    <TextBlock Text="{local:Tr Heading_Combos}" Style="{StaticResource Heading}" />
+                    <ItemsControl ItemsSource="{Binding Combos}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,10">
+                                    <Button DockPanel.Dock="Right" Content="✕" Style="{StaticResource ActionButton}" Margin="8,0,0,0" VerticalAlignment="Top"
+                                            Click="RemoveCombo_Click" ToolTip="{local:Tr Combo_Remove}" AutomationProperties.Name="{local:Tr Combo_Remove}" />
+                                    <WrapPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <ComboBox ItemsSource="{x:Static local:MappingViewModel.Holds}" SelectedItem="{Binding Hold}" Width="160"
+                                                      AutomationProperties.Name="{local:Tr Combo_Hold}" ToolTip="{local:Tr Combo_Hold}" />
+                                            <TextBlock Text="+" Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                                            <ComboBox ItemsSource="{x:Static local:MappingViewModel.Triggers}" SelectedItem="{Binding Trigger}" Width="145"
+                                                      AutomationProperties.Name="{local:Tr Combo_Trigger}" ToolTip="{local:Tr Combo_Trigger}" />
+                                            <ComboBox ItemsSource="{x:Static local:MappingViewModel.TapCounts}" SelectedItem="{Binding Taps}" Width="66" MinWidth="0" Margin="8,0,0,0"
+                                                      AutomationProperties.Name="{local:Tr Combo_Taps}" ToolTip="{local:Tr Combo_Taps}"
+                                                      Visibility="{Binding IsButton, Converter={StaticResource BoolToVisibility}}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <TextBlock Text="→" Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                                            <ComboBox ItemsSource="{x:Static local:MappingViewModel.ComboKinds}" SelectedItem="{Binding Kind}" Width="132" Margin="0,0,8,0"
+                                                      AutomationProperties.Name="{local:Tr Combo_Action}" ToolTip="{local:Tr Combo_Action}" />
+                                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ActionValue}" />
+                                            <CheckBox Content="{local:Tr Combo_Turbo}" IsChecked="{Binding Turbo}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                                      Visibility="{Binding IsButton, Converter={StaticResource BoolToVisibility}}" />
+                                        </StackPanel>
+                                        <TextBlock Text="{local:Tr Combo_Impossible}" Foreground="{StaticResource WarningBrush}" FontSize="12" Margin="8,0,0,4" VerticalAlignment="Center"
+                                                   Visibility="{Binding IsImpossible, Converter={StaticResource BoolToVisibility}}" />
+                                    </WrapPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <DockPanel Margin="0,0,0,10">
+                        <Button Content="{local:Tr Combo_Add}" Style="{StaticResource ActionButton}" Margin="0,0,24,0" Click="AddCombo_Click"
+                                IsEnabled="{Binding CanAddCombo}" />
+                        <DockPanel MaxWidth="420" HorizontalAlignment="Left" Visibility="{Binding HasCombos, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{local:Tr Combo_TurboRate}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding TurboRate}" Width="32" DockPanel.Dock="Right" TextAlignment="Right" VerticalAlignment="Center" />
+                            <Slider Minimum="2" Maximum="25" Value="{Binding TurboRate}" Width="160" VerticalAlignment="Center"
+                                    AutomationProperties.Name="{local:Tr Combo_TurboRate}" />
+                        </DockPanel>
+                    </DockPanel>
+                    <TextBlock Text="{local:Tr Combo_Hint}" Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Grid.Row="1" Grid.Column="1">
                 <!-- Sticks -->
                 <Border Style="{StaticResource Panel}">
                     <StackPanel>

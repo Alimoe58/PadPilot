@@ -286,7 +286,7 @@ public sealed class MainViewModel : ObservableObject, IProfileHost, IDisposable
         var map = Mapping.Settings;
         sb.AppendLine($"Mapping: {map.Buttons.Count} button(s) changed" +
                       $"{(map.Buttons.Count > 0 ? $" ({string.Join(", ", map.Buttons.Select(b => $"{b.Key}→{b.Value.Kind}"))})" : "")}, " +
-                      $"left stick {map.LeftStick}, right stick {map.RightStick}");
+                      $"{map.Combos.Count} combination(s), left stick {map.LeftStick}, right stick {map.RightStick}");
         sb.AppendLine($"Battery warning: {(AppSettings.Current.LowBatteryWarning ? $"at {AppSettings.Current.LowBatteryLevel} %" : "off")}, " +
                       $"idle turn-off: {AppSettings.Current.IdleTurnOff}, update check: {(AppSettings.Current.CheckForUpdates ? "on" : "off")}");
         sb.Append($"Language: {Loc.Instance.Language}");

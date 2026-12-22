@@ -22,11 +22,18 @@ public sealed class MappingService : IDisposable
 
     public MappingSettings Settings { get => _settings; set => _settings = value; }
 
+    /// <summary>See <see cref="MappingEngine.TouchpadIsMouse"/>.</summary>
+    public bool TouchpadIsMouse { get => _engine.TouchpadIsMouse; set => _engine.TouchpadIsMouse = value; }
+
     /// <summary>Raised on the read thread when a button mapped to a special action is pressed.</summary>
     public event Action<SpecialAction>? Special;
 
-    /// <summary>The input as the virtual controller should see it; called by the emulation.</summary>
-    public ControllerState Transform(ControllerState state) => MappingEngine.Transform(state, _settings);
+    /// <summary>
+    /// The input as the virtual controller should see it; called by the emulation on the read thread.
+    /// Attach the mapping before the emulation, so combinations are recognised in the same report.
+    /// </summary>
+    public ControllerState Transform(ControllerState state) =>
+        MappingEngine.Transform(state, _settings, _engine.Taken, _engine.Added);
 
     public void Attach(IController device)
     {
@@ -54,7 +61,7 @@ public sealed class MappingService : IDisposable
         lock (_lock)
         {
             var now = _clock.Elapsed;
-            double seconds = Math.Clamp((now - _lastSample).TotalSeconds, 0, 0.05);
+            double seconds = (now - _lastSample).TotalSeconds;
             _lastSample = now;
             _engine.Process(state, _settings, seconds);
         }

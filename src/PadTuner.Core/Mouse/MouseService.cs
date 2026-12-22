@@ -17,6 +17,7 @@ public sealed class MouseService : IDisposable
 
     private volatile TouchpadMouseSettings _touchpadSettings = new();
     private volatile GyroMouseSettings _gyroSettings = new();
+    private volatile Buttons _swipeButtons;
 
     private GyroCalibration? _calibration;
     private TimeSpan _calibrationEnd;
@@ -31,6 +32,9 @@ public sealed class MouseService : IDisposable
 
     public TouchpadMouseSettings Touchpad { get => _touchpadSettings; set => _touchpadSettings = value; }
     public GyroMouseSettings Gyro { get => _gyroSettings; set => _gyroSettings = value; }
+
+    /// <summary>While one of these is held, the touchpad is for swipes and doesn't move the mouse.</summary>
+    public Buttons SwipeButtons { get => _swipeButtons; set => _swipeButtons = value; }
 
     public void Attach(IController device)
     {
@@ -84,7 +88,10 @@ public sealed class MouseService : IDisposable
                     FinishCalibration(_calibration.Result);
             }
 
-            _touchpad.Process(state, _touchpadSettings, now);
+            if ((state.Buttons & _swipeButtons) != 0)
+                _touchpad.Reset();
+            else
+                _touchpad.Process(state, _touchpadSettings, now);
             if (_calibration == null)
                 _gyro.Process(state, _gyroSettings, seconds);
         }

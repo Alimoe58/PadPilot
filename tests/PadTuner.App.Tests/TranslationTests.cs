@@ -99,5 +99,6 @@ public class TranslationTests
     {
         var missing = MappingViewModel.Targets.Append(Buttons.Mute).Select(b => $"Buttons_{b}").Where(k => !English.ContainsKey(k));
         Assert.Empty(missing);
+        Assert.Empty(MappingViewModel.Holds.Concat(MappingViewModel.Triggers).Select(e => $"{e.GetType().Name}_{e}").Where(k => !English.ContainsKey(k)));
     }
 }

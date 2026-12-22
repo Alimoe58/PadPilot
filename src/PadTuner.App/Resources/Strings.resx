@@ -232,6 +232,26 @@
   <data name="Mapping_StickHint" xml:space="preserve"><value>A stick set to mouse or keys no longer moves the stick of the virtual controller. Mouse speed applies to sticks in mouse mode.</value></data>
   <data name="Mapping_MicMute" xml:space="preserve"><value>Mic button mutes the microphone</value></data>
   <data name="Mapping_ResetAll" xml:space="preserve"><value>Reset all buttons and sticks</value></data>
+  <data name="Heading_Combos" xml:space="preserve"><value>COMBINATIONS AND GESTURES</value></data>
+  <data name="Combo_Add" xml:space="preserve"><value>Add combination</value></data>
+  <data name="Combo_Remove" xml:space="preserve"><value>Remove this combination</value></data>
+  <data name="Combo_Hold" xml:space="preserve"><value>Hold this first (optional)</value></data>
+  <data name="Combo_Trigger" xml:space="preserve"><value>Then press this button or swipe</value></data>
+  <data name="Combo_Taps" xml:space="preserve"><value>How often to press</value></data>
+  <data name="Combo_Action" xml:space="preserve"><value>What happens</value></data>
+  <data name="Combo_Turbo" xml:space="preserve"><value>Turbo</value></data>
+  <data name="Combo_TurboRate" xml:space="preserve"><value>Turbo: presses per second</value></data>
+  <data name="Combo_Impossible" xml:space="preserve"><value>This combination can't be pressed – choose something else to hold.</value></data>
+  <data name="Combo_Hint" xml:space="preserve"><value>Example: hold L1 and press another button, tap a button three times, or swipe over the touchpad. The held button keeps its own function; the other one does nothing else. Turbo repeats the action while you keep the button pressed. Swipes need a controller with a touchpad; while the touchpad works as a mouse, they need a button to hold. "Other button" needs emulation.</value></data>
+  <data name="Taps_Single" xml:space="preserve"><value>1×</value></data>
+  <data name="Taps_Double" xml:space="preserve"><value>2×</value></data>
+  <data name="Taps_Triple" xml:space="preserve"><value>3×</value></data>
+  <data name="Buttons_None" xml:space="preserve"><value>Nothing held</value></data>
+  <data name="TouchGesture_Finger" xml:space="preserve"><value>Finger on touchpad</value></data>
+  <data name="TouchGesture_SwipeUp" xml:space="preserve"><value>Swipe up</value></data>
+  <data name="TouchGesture_SwipeDown" xml:space="preserve"><value>Swipe down</value></data>
+  <data name="TouchGesture_SwipeLeft" xml:space="preserve"><value>Swipe left</value></data>
+  <data name="TouchGesture_SwipeRight" xml:space="preserve"><value>Swipe right</value></data>
   <data name="Mapping_MicHint" xml:space="preserve"><value>Muting switches the Windows default microphone on or off for all apps, like the mute button in the sound settings. The mic LED on the controller lights up while the microphone is muted.</value></data>
   <data name="Mapping_Hint" xml:space="preserve"><value>"Other button" and "Off" change what the virtual controller (Emulation tab) sees, so they only matter while emulation is on. Keys, mouse and special actions always work. Without emulation, a game that reads the controller directly still sees the original button too. The mapping is saved in the active profile.</value></data>
   <data name="Mapping_PressKey" xml:space="preserve"><value>Press a key…</value></data>

@@ -63,6 +63,40 @@ public class AppLogicTests
     }
 
     [Fact]
+    public void CombinationsCountOnceTheyAreComplete()
+    {
+        var vm = new MappingViewModel();
+        vm.AddCombo();
+        var row = vm.Combos.Single();
+        Assert.Empty(vm.Settings.Combos);            // no key chosen yet
+        row.SetKey(0x65, KeyModifiers.None);
+        Assert.Equal((Buttons.L1, Buttons.Square, 0x65), (vm.Settings.Combos[0].Hold, vm.Settings.Combos[0].Button, vm.Settings.Combos[0].Action.Key));
+
+        row.Hold = Buttons.Square;                   // hold and press the same button
+        Assert.True(row.IsImpossible);
+        Assert.Empty(vm.Settings.Combos);
+
+        row.Hold = TouchGesture.Finger;
+        row.Taps = Taps.Triple;
+        row.Turbo = true;
+        Assert.Equal((true, Taps.Triple, true), (vm.Settings.Combos[0].HoldFinger, vm.Settings.Combos[0].Taps, vm.Settings.Combos[0].Turbo));
+
+        row.Hold = Buttons.None;
+        row.Trigger = TouchGesture.SwipeUp;          // a swipe has neither taps nor turbo
+        Assert.Equal(new Combo { Swipe = TouchGesture.SwipeUp, Action = vm.Settings.Combos[0].Action }, vm.Settings.Combos[0]);
+
+        var saved = vm.Settings;
+        var other = new MappingViewModel();
+        other.Apply(saved);
+        Assert.Equal(TouchGesture.SwipeUp, other.Combos.Single().Trigger);
+        other.TurboRate = 15;
+        Assert.Equal((TouchGesture.SwipeUp, 0x65), (other.Settings.Combos.Single().Swipe, other.Settings.Combos.Single().Action.Key));
+
+        vm.RemoveCombo(row);
+        Assert.True(vm.Settings.IsEmpty);
+    }
+
+    [Fact]
     public void CrashLogHidesTheUserFolder()
     {
         string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

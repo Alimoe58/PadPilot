@@ -232,6 +232,26 @@
   <data name="Mapping_StickHint" xml:space="preserve"><value>Ein Stick, der als Maus oder Tasten arbeitet, bewegt den Stick des virtuellen Controllers nicht mehr. Die Mausgeschwindigkeit gilt für Sticks im Maus-Modus.</value></data>
   <data name="Mapping_MicMute" xml:space="preserve"><value>Mic-Taste schaltet das Mikrofon stumm</value></data>
   <data name="Mapping_ResetAll" xml:space="preserve"><value>Alle Tasten und Sticks zurücksetzen</value></data>
+  <data name="Heading_Combos" xml:space="preserve"><value>KOMBINATIONEN UND GESTEN</value></data>
+  <data name="Combo_Add" xml:space="preserve"><value>Kombination hinzufügen</value></data>
+  <data name="Combo_Remove" xml:space="preserve"><value>Diese Kombination entfernen</value></data>
+  <data name="Combo_Hold" xml:space="preserve"><value>Das zuerst halten (optional)</value></data>
+  <data name="Combo_Trigger" xml:space="preserve"><value>Dann diese Taste drücken oder wischen</value></data>
+  <data name="Combo_Taps" xml:space="preserve"><value>Wie oft drücken</value></data>
+  <data name="Combo_Action" xml:space="preserve"><value>Was passiert</value></data>
+  <data name="Combo_Turbo" xml:space="preserve"><value>Turbo</value></data>
+  <data name="Combo_TurboRate" xml:space="preserve"><value>Turbo: Anschläge pro Sekunde</value></data>
+  <data name="Combo_Impossible" xml:space="preserve"><value>Diese Kombination lässt sich nicht drücken – bitte etwas anderes zum Halten wählen.</value></data>
+  <data name="Combo_Hint" xml:space="preserve"><value>Beispiel: L1 halten und eine andere Taste drücken, eine Taste dreimal antippen oder über das Touchpad wischen. Die gehaltene Taste behält ihre Funktion, die andere tut sonst nichts. Turbo wiederholt die Aktion, solange du die Taste gedrückt hältst. Wischen geht nur mit Touchpad; arbeitet es als Maus, muss dabei eine Taste gehalten werden. „Andere Taste“ braucht die Emulation.</value></data>
+  <data name="Taps_Single" xml:space="preserve"><value>1×</value></data>
+  <data name="Taps_Double" xml:space="preserve"><value>2×</value></data>
+  <data name="Taps_Triple" xml:space="preserve"><value>3×</value></data>
+  <data name="Buttons_None" xml:space="preserve"><value>Nichts halten</value></data>
+  <data name="TouchGesture_Finger" xml:space="preserve"><value>Finger am Touchpad</value></data>
+  <data name="TouchGesture_SwipeUp" xml:space="preserve"><value>Wischen ↑</value></data>
+  <data name="TouchGesture_SwipeDown" xml:space="preserve"><value>Wischen ↓</value></data>
+  <data name="TouchGesture_SwipeLeft" xml:space="preserve"><value>Wischen ←</value></data>
+  <data name="TouchGesture_SwipeRight" xml:space="preserve"><value>Wischen →</value></data>
   <data name="Mapping_MicHint" xml:space="preserve"><value>Stummschalten schaltet das Windows-Standardmikrofon für alle Apps aus oder ein, wie der Stumm-Schalter in den Soundeinstellungen. Die Mic-LED am Controller leuchtet, solange das Mikrofon stumm ist.</value></data>
   <data name="Mapping_Hint" xml:space="preserve"><value>„Andere Taste“ und „Aus“ ändern, was der virtuelle Controller (Tab Emulation) sieht – das wirkt also nur bei aktiver Emulation. Tasten, Maus und Spezialaktionen funktionieren immer. Ohne Emulation sieht ein Spiel, das den Controller direkt liest, zusätzlich die Original-Taste. Die Belegung wird im aktiven Profil gespeichert.</value></data>
   <data name="Mapping_PressKey" xml:space="preserve"><value>Taste drücken …</value></data>

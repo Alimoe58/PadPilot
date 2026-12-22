@@ -75,6 +75,14 @@ public sealed record MappingSettings
     /// <summary>Only buttons that do something other than <see cref="ActionKind.Default"/> are listed.</summary>
     public Dictionary<Buttons, ButtonAction> Buttons { get; init; } = [];
 
+    public const int MaxCombos = 50;
+    public const int MinTurboRate = 2, MaxTurboRate = 25;
+
+    public IReadOnlyList<Combo> Combos { get; init; } = [];
+
+    /// <summary>Presses per second of combinations with turbo.</summary>
+    public int TurboRate { get; init; } = 10;
+
     public StickMode LeftStick { get; init; }
     public StickMode RightStick { get; init; }
 
@@ -82,7 +90,7 @@ public sealed record MappingSettings
     public double StickMouseSpeed { get; init; } = 1200;
 
     [JsonIgnore]
-    public bool IsEmpty => Buttons.Count == 0 && LeftStick == StickMode.Default && RightStick == StickMode.Default;
+    public bool IsEmpty => Buttons.Count == 0 && Combos.Count == 0 && LeftStick == StickMode.Default && RightStick == StickMode.Default;
 
     public ButtonAction For(Buttons button) =>
         Buttons.TryGetValue(button, out var action) ? action : Default;
@@ -96,28 +104,61 @@ public sealed record MappingSettings
         var buttons = new Dictionary<Buttons, ButtonAction>();
         foreach (var (button, action) in Buttons ?? [])
         {
-            if (action == null || !IsSingleButton(button) || !Enum.IsDefined(action.Kind))
+            if (IsSingleButton(button) && Clean(action) is ButtonAction clean)
+                buttons[button] = clean;
+        }
+        var combos = new List<Combo>();
+        foreach (var c in Combos ?? [])
+        {
+            if (combos.Count == MaxCombos)
+                break;
+            if (c == null || Clean(c.Action) is not ButtonAction action || action.Kind == ActionKind.Default)
                 continue;
-            if (action.Kind == ActionKind.Key && action.Key is < 1 or > 254)
+            if (c.Hold != Core.Buttons.None && !IsSingleButton(c.Hold))
                 continue;
-            if (action.Kind == ActionKind.Button && !IsSingleButton(action.Target))
-                continue;
-            buttons[button] = action with { Modifiers = action.Modifiers & (KeyModifiers.Ctrl | KeyModifiers.Shift | KeyModifiers.Alt | KeyModifiers.Win) };
+            if (Enum.IsDefined(c.Swipe) && c.IsSwipe)
+                combos.Add(new Combo { Hold = c.Hold, Swipe = c.Swipe, Action = action });
+            else if (IsSingleButton(c.Button) && c.Button != c.Hold)
+                combos.Add(c with
+                {
+                    HoldFinger = c.HoldFinger && c.Hold == Core.Buttons.None,
+                    Swipe = TouchGesture.None,
+                    Taps = Enum.IsDefined(c.Taps) ? c.Taps : Taps.Single,
+                    Action = action,
+                });
         }
         return this with
         {
             Buttons = buttons,
+            Combos = combos,
+            TurboRate = Math.Clamp(TurboRate, MinTurboRate, MaxTurboRate),
             LeftStick = Enum.IsDefined(LeftStick) ? LeftStick : StickMode.Default,
             RightStick = Enum.IsDefined(RightStick) ? RightStick : StickMode.Default,
             StickMouseSpeed = double.IsFinite(StickMouseSpeed) ? Math.Clamp(StickMouseSpeed, 30, 3000) : 1200,
         };
     }
 
+    /// <summary>The action if it makes sense, otherwise null.</summary>
+    private static ButtonAction? Clean(ButtonAction? action)
+    {
+        if (action == null || !Enum.IsDefined(action.Kind))
+            return null;
+        if (action.Kind == ActionKind.Key && action.Key is < 1 or > 254)
+            return null;
+        if (action.Kind == ActionKind.Button && !IsSingleButton(action.Target))
+            return null;
+        return action with { Modifiers = action.Modifiers & (KeyModifiers.Ctrl | KeyModifiers.Shift | KeyModifiers.Alt | KeyModifiers.Win) };
+    }
+
     private static bool IsSingleButton(Buttons b) =>
         b != Core.Buttons.None && ((uint)b & ((uint)b - 1)) == 0 && (uint)b <= (uint)Core.Buttons.DPadLeft;
 
     public bool Uses(SpecialAction special) =>
-        Buttons.Values.Any(a => a.Kind == ActionKind.Special && a.Special == special);
+        Buttons.Values.Concat(Combos.Select(c => c.Action)).Any(a => a.Kind == ActionKind.Special && a.Special == special);
+
+    /// <summary>Buttons that turn touchpad movement into swipes while they are held.</summary>
+    [JsonIgnore]
+    public Buttons SwipeHolds => Combos.Where(c => c.IsSwipe).Aggregate(Core.Buttons.None, (all, c) => all | c.Hold);
 
     private static readonly ButtonAction Default = new();
 }
