@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using PadPilot.Core.Controllers;
 using PadPilot.Core.Mouse;
 
 namespace PadPilot.Core.Mapping;
@@ -10,7 +11,7 @@ public sealed class MappingService : IDisposable
     private readonly MappingEngine _engine;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private TimeSpan _lastSample;
-    private DualSenseDevice? _device;
+    private IController? _device;
     private volatile MappingSettings _settings = new();
 
     public MappingService(IKeyboardOutput? keyboard = null, IMouseOutput? mouse = null)
@@ -27,7 +28,7 @@ public sealed class MappingService : IDisposable
     /// <summary>The input as the virtual controller should see it; called by the emulation.</summary>
     public ControllerState Transform(ControllerState state) => MappingEngine.Transform(state, _settings);
 
-    public void Attach(DualSenseDevice device)
+    public void Attach(IController device)
     {
         lock (_lock)
         {

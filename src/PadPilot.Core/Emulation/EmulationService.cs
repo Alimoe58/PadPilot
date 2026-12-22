@@ -1,5 +1,6 @@
 using Nefarius.ViGEm.Client;
 using Nefarius.ViGEm.Client.Exceptions;
+using PadPilot.Core.Controllers;
 
 namespace PadPilot.Core.Emulation;
 
@@ -13,7 +14,7 @@ public enum EmulationStatus
 }
 
 /// <summary>
-/// Feeds the DualSense input into a virtual Xbox 360 or DualShock 4 controller. Input is forwarded
+/// Feeds the controller's input into a virtual Xbox 360 or DualShock 4 controller. Input is forwarded
 /// on the controller's read thread (no UI delay); rumble from games is reported back via <see cref="RumbleRequested"/>.
 /// </summary>
 public sealed class EmulationService : IDisposable
@@ -21,7 +22,7 @@ public sealed class EmulationService : IDisposable
     private readonly object _lock = new();
     private ViGEmClient? _client;
     private IVirtualPad? _pad;
-    private DualSenseDevice? _device;
+    private IController? _device;
     private EmulationMode _mode;
     private volatile DeadzoneProfile _deadzones = new();
 
@@ -67,7 +68,7 @@ public sealed class EmulationService : IDisposable
         StatusChanged?.Invoke();
     }
 
-    public void Attach(DualSenseDevice device)
+    public void Attach(IController device)
     {
         lock (_lock)
         {

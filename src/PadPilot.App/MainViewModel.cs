@@ -1,6 +1,6 @@
 using System.Windows.Threading;
-using HidSharp;
 using PadPilot.Core;
+using PadPilot.Core.Controllers;
 using PadPilot.Core.Emulation;
 using PadPilot.Core.Mapping;
 using PadPilot.Core.Power;
@@ -18,7 +18,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 {
     private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _uiTimer;
-    private DualSenseDevice? _device;
+    private readonly ControllerFinder _finder = new(new DualSenseSource());
+    private IController? _device;
 
     private long _rateCount;
     private DateTime _rateTime = DateTime.UtcNow;
@@ -61,7 +62,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _battery = "–";
     private string _reportRate = "–";
     private string _rawHex = "";
-    // PadPilot only supports DualSense controllers, so their drawing is shown even before one connects.
+    // Shown before a controller connects; TryConnect then picks the matching one.
     private ButtonLayout _layout = ButtonLayout.PlayStation5;
     private string _controllerName = "";
     private bool _isBluetooth;
@@ -178,9 +179,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         if (_device != null && _device.TryGetLatest(out var state, out _))
         {
-            sb.AppendLine($"Controller: {_device.DisplayName} (PID 0x{_device.ProductId:X4}), " +
+            sb.AppendLine($"Controller: {_device.DisplayName} (VID 0x{_device.VendorId:X4}, PID 0x{_device.ProductId:X4}), " +
                           $"{(_device.Connection == ConnectionType.Usb ? "USB" : "Bluetooth")}, " +
                           $"battery {state!.BatteryPercent} % ({state.Charge}), {ReportRate}");
+            sb.AppendLine($"Controller features: {_device.Features}");
         }
         else
         {
@@ -319,7 +321,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Hides the real DualSense while a virtual controller is active (and the user wants that),
+    /// Hides the real controller while a virtual controller is active (and the user wants that),
     /// otherwise makes sure it is visible again.
     /// </summary>
     private void UpdateHidHide()
@@ -360,7 +362,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public void Start()
     {
-        DeviceList.Local.Changed += OnDeviceListChanged;
+        _finder.Changed += OnDeviceListChanged;
         TryConnect();
         _uiTimer.Start();
 
@@ -372,11 +374,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         });
     }
 
-    private void OnDeviceListChanged(object? sender, DeviceListChangedEventArgs e) =>
+    private void OnDeviceListChanged() =>
         _dispatcher.BeginInvoke(() =>
         {
             // Bluetooth disconnects don't always surface as a read error, so also check the device list.
-            if (_device != null && DualSenseDevice.FindAll().All(d => d.DevicePath != _device.DevicePath))
+            if (_device != null && !_finder.IsPresent(_device))
                 CloseDevice();
             TryConnect();
         });
@@ -386,7 +388,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (_device != null)
             return;
 
-        _device = DualSenseDevice.OpenFirst();
+        _device = _finder.OpenFirst();
         if (_device == null)
         {
             _statusKey = "Status_NotFound";
@@ -415,7 +417,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _outputDirty = true;
         _statusKey = "Status_Connected";
         ControllerName = _device.DisplayName;
-        Layout = ButtonLayout.PlayStation5; // DualSense and DualSense Edge share the PS5 layout
+        Layout = _device.Kind == ControllerKind.DualSense ? ButtonLayout.PlayStation5 : ButtonLayout.Generic;
         _emulation.Attach(_device);
         _mouse.Attach(_device);
         _mapping.Attach(_device);
@@ -608,7 +610,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         // (shutting the emulation down switches its mode to Off).
         Profiles.SaveActive();
         _uiTimer.Stop();
-        DeviceList.Local.Changed -= OnDeviceListChanged;
+        _finder.Changed -= OnDeviceListChanged;
         CloseDevice();
         _emulation.Dispose();
 

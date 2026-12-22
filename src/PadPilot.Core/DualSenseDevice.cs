@@ -1,4 +1,5 @@
 using HidSharp;
+using PadPilot.Core.Controllers;
 
 namespace PadPilot.Core;
 
@@ -6,7 +7,7 @@ namespace PadPilot.Core;
 /// An open DualSense controller. Reads input reports on a background thread and keeps
 /// the latest state, which the UI picks up at its own pace via <see cref="TryGetLatest"/>.
 /// </summary>
-public sealed class DualSenseDevice : IDisposable
+public sealed class DualSenseDevice : IController
 {
     public const int SonyVendorId = 0x054C;
     public const int DualSenseProductId = 0x0CE6;
@@ -39,7 +40,10 @@ public sealed class DualSenseDevice : IDisposable
 
     public ConnectionType Connection { get; }
     public string DisplayName { get; }
+    public ControllerKind Kind => ControllerKind.DualSense;
+    public ControllerFeatures Features { get; }
     public string DevicePath => _device.DevicePath;
+    public int VendorId => _device.VendorID;
     public int ProductId => _device.ProductID;
     public long ReportCount => Interlocked.Read(ref _reportCount);
 
@@ -47,7 +51,7 @@ public sealed class DualSenseDevice : IDisposable
     public event Action<ControllerState>? StateReceived;
 
     /// <summary>Raised on the read thread when the controller is unplugged or the connection drops.</summary>
-    public event Action<DualSenseDevice>? Disconnected;
+    public event Action<IController>? Disconnected;
 
     private DualSenseDevice(HidDevice device, HidStream stream)
     {
@@ -57,6 +61,9 @@ public sealed class DualSenseDevice : IDisposable
             ? ConnectionType.Usb
             : ConnectionType.Bluetooth;
         DisplayName = device.ProductID == DualSenseEdgeProductId ? "DualSense Edge" : "DualSense";
+        Features = ControllerFeatures.Rumble | ControllerFeatures.Lightbar | ControllerFeatures.PlayerLeds | ControllerFeatures.MicLed
+            | ControllerFeatures.AdaptiveTriggers | ControllerFeatures.Motion | ControllerFeatures.Touchpad | ControllerFeatures.Battery
+            | (Connection == ConnectionType.Bluetooth ? ControllerFeatures.TurnOff : ControllerFeatures.None);
 
         if (Connection == ConnectionType.Bluetooth)
             EnableBluetoothFullReports();

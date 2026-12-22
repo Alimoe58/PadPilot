@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using PadPilot.Core.Controllers;
 
 namespace PadPilot.Core.Mouse;
 
@@ -12,7 +13,7 @@ public sealed class MouseService : IDisposable
     private readonly GyroMouse _gyro;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private TimeSpan _lastSample;
-    private DualSenseDevice? _device;
+    private IController? _device;
 
     private volatile TouchpadMouseSettings _touchpadSettings = new();
     private volatile GyroMouseSettings _gyroSettings = new();
@@ -31,7 +32,7 @@ public sealed class MouseService : IDisposable
     public TouchpadMouseSettings Touchpad { get => _touchpadSettings; set => _touchpadSettings = value; }
     public GyroMouseSettings Gyro { get => _gyroSettings; set => _gyroSettings = value; }
 
-    public void Attach(DualSenseDevice device)
+    public void Attach(IController device)
     {
         lock (_lock)
         {
