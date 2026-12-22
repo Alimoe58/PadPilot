@@ -16,11 +16,10 @@ public sealed record ReleaseFile(string Url, long Size, string Sha256);
 /// <summary>Asks GitHub for the latest PadTuner release. Sends nothing but a plain request for the release list.</summary>
 public static class UpdateChecker
 {
-    /// <summary>By number, which stays the same when the repository is renamed (PadPilot → PadTuner).</summary>
+    /// <summary>By number, which stayed the same when the repository was renamed (PadPilot → PadTuner).</summary>
     public const string LatestReleaseApi = "https://api.github.com/repositories/1438838389/releases/latest";
 
-    /// <summary>The old name keeps working after the rename because GitHub redirects it.</summary>
-    public const string ReleasesPage = "https://github.com/Alimoe58/PadPilot/releases/latest";
+    public const string ReleasesPage = "https://github.com/Alimoe58/PadTuner/releases/latest";
 
     /// <summary>Release files are only taken from this repository's download links, under its old or new name.</summary>
     private static readonly string[] DownloadPrefixes =

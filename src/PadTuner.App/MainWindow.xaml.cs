@@ -103,8 +103,7 @@ public partial class MainWindow : Window
     private void UpdateTrayProfiles() =>
         _tray.SetProfiles(_viewModel.Profiles.Names, _viewModel.Profiles.Active, name => _viewModel.Profiles.Switch(name));
 
-    // The old repository name keeps working after a rename (GitHub redirects), the new one doesn't before it.
-    public const string IssuesUrl = "https://github.com/Alimoe58/PadPilot/issues/new";
+    public const string IssuesUrl = "https://github.com/Alimoe58/PadTuner/issues/new";
 
     private void CopyDiagnostics_Click(object sender, RoutedEventArgs e)
     {

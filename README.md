@@ -57,7 +57,7 @@ When a new version is out, PadTuner shows a banner. **Update now** downloads the
 
 ### Coming from PadPilot
 
-The update PadPilot offers is PadTuner. If PadPilot installs it for you, the file keeps its old name `PadPilot.exe`, so shortcuts still work. If you download `PadTuner.exe` yourself instead, just start it: it takes over PadPilot's settings, profiles and autostart, and you can delete `PadPilot.exe`. The old settings folder `%AppData%\PadPilot` is left untouched.
+The update PadPilot offers is PadTuner; its button opens the download page. Download `PadTuner.exe` there and start it: it takes over PadPilot's settings, profiles and autostart, and you can delete `PadPilot.exe`. If PadPilot already updated itself to 2.0, the file is still called `PadPilot.exe`; that works fine too. The old settings folder `%AppData%\PadPilot` is left untouched.
 
 ## Features
 

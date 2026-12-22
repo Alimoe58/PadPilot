@@ -31,7 +31,7 @@ public sealed class UpdaterTests : IDisposable
     [Fact]
     public void ReleaseWithBothNamesWorksUnderTheOldAddress()
     {
-        // 2.0 is published before the repository is renamed, and has a PadPilot.exe for versions up to 1.4.
+        // 2.0 was published before the repository was renamed, and had a PadPilot.exe for versions up to 1.4.
         const string old = "https://github.com/Alimoe58/PadPilot/releases/download/v2.0.0/";
         var info = Parse(Asset("PadPilot.exe", old + "PadPilot.exe") + "," + Asset(url: old + "PadTuner.exe"), tag: "v2.0.0");
         Assert.Equal(old + "PadTuner.exe", info?.Download?.Url);
